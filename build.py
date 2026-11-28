@@ -319,7 +319,7 @@ page("experiment.html", "Experiment — which one is the best value?",
 
 # ── MathCosmos, formerly Vector Guild (introduction; the game itself is /vector-guild/) ───────────
 page("projects/vector-guild.html", "MathCosmos — learn maths from zero, one realm at a time",
-     "A free browser game for learning maths from the beginning: 2,512 missions across fifteen realms, from Foundations to calculus, probability, statistics, logic, number theory, graph theory, abstract algebra, differential equations and real and complex analysis, and every first solve builds part of an outpost.",
+     "A free browser game for learning maths from the beginning: 3,152 missions across nineteen realms, from Foundations to calculus, probability, statistics, logic, number theory, graph theory, abstract algebra, differential equations, real and complex analysis, topology, mechanics, electricity and magnetism, and waves, and every first solve builds part of an outpost.",
      active="Tools", feedback=True, body="""
 <section class="page-hero">
   <div class="wrap">
@@ -336,7 +336,7 @@ page("projects/vector-guild.html", "MathCosmos — learn maths from zero, one re
   <div class="wrap">
     <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
     <ul class="feature-list">
-      <li><strong>Fifteen realms, 2,512 missions</strong><span>Foundations (40 concepts from place value to functions, each with three practice missions in new settings, 160 in all) needs no maths background. Linear algebra (68 concepts, each with three practice missions, 272 in all) and Calculus 1 (40 concepts from rates of change and limits to the Fundamental Theorem of Calculus, 160 missions) follow. Calculus 2 (integrals and series), Probability, Logic and proof, and Discrete mathematics have 160 missions each. Calculus 3 (many variables), Data and inference, Number theory, and Graph theory have 160 each too. New in 2.9: Abstract algebra, Differential equations, Real analysis, and Complex analysis, 160 missions each. More realms are on the map and not built yet.</span></li>
+      <li><strong>Nineteen realms, 3,152 missions</strong><span>Foundations (40 concepts from place value to functions, each with three practice missions in new settings, 160 in all) needs no maths background. Linear algebra (68 concepts, each with three practice missions, 272 in all) and Calculus 1 (40 concepts from rates of change and limits to the Fundamental Theorem of Calculus, 160 missions) follow. Calculus 2 (integrals and series), Probability, Logic and proof, and Discrete mathematics have 160 missions each. Calculus 3 (many variables), Data and inference, Number theory, and Graph theory have 160 each too. Abstract algebra, Differential equations, Real analysis, and Complex analysis have 160 missions each. New in 2.10: Topology, Mechanics, Electricity and magnetism, and Waves, 160 missions each. Every realm on the map is now built.</span></li>
       <li><strong>Collect the people behind the maths</strong><span>Solving missions earns stardust. Spend it to find 48 mathematicians, physicists and computing pioneers, each with a short checked biography. No real money, ever.</span></li>
       <li><strong>One calculation at a time</strong><span>Each mission has a purpose, a lesson and a worked example, ordered so every idea builds on the last.</span></li>
       <li><strong>Hints, guided steps and labs</strong><span>A graph lab and a 3D bench let you see the vectors before you commit to an answer.</span></li>
