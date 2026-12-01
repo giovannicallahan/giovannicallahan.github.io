@@ -159,6 +159,21 @@ page("index.html", "Giovanni Callahan — psychology, decisions and the brain",
   </div>
 </section>
 
+<section class="section" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h">From signal to model</h2>
+    <figure class="plot">
+      <canvas id="calibration" role="img" aria-label="Animated plot: a noisy signal settles, trial results accumulate into proportions at nine stimulus strengths, and an S-shaped psychometric curve is fitted through them, marking the detection threshold."></canvas>
+      <figcaption>
+        <span>A noisy signal becomes data, and data becomes a model. Each run is freshly simulated.</span>
+        <ol class="stage-list" aria-hidden="true">
+          <li data-stage>Signal</li><li data-stage>Data</li><li data-stage>Model</li>
+        </ol>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
 <section class="section" aria-labelledby="work-h">
   <div class="wrap">
     <h2 id="work-h">Selected work</h2>
