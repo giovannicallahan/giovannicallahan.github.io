@@ -47,11 +47,11 @@ label.check input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
 .prog{font-size:13px;color:var(--muted);text-align:right;min-height:20px;margin-bottom:6px}
 .scale{flex-wrap:nowrap}
 @media (max-width:480px){.card{padding:18px 12px}.grid{grid-template-columns:40px repeat(4,minmax(0,1fr));gap:5px}.grid .h{font-size:13px}.grid .rl{font-size:12px}.tile{font-size:15px}.choose{font-size:14px}.scale button{width:36px;height:40px}.big{font-size:38px}}
-.pat{display:grid;grid-template-columns:repeat(4,56px);gap:6px;justify-content:center;margin:14px auto}
-.pat>*{width:56px;height:56px;border-radius:8px;border:1px solid var(--line);background:var(--tile);padding:0}
+.pat{display:grid;grid-template-columns:repeat(5,minmax(0,56px));gap:6px;justify-content:center;margin:14px auto;max-width:100%}
+.pat>*{width:100%;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--tile);padding:0}
 .pat .on{background:var(--accent);border-color:var(--accent)}
 .pat button{cursor:pointer}
-.pat.small{grid-template-columns:repeat(4,28px);gap:3px}.pat.small>*{width:28px;height:28px;border-radius:5px}
+.pat.small{grid-template-columns:repeat(5,28px);gap:3px}.pat.small>*{border-radius:5px}
 .ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
 </style>
 </head>
@@ -73,7 +73,7 @@ label.check input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
    Design: within-subjects, two blocks.
      Each participant is randomly given one kind of memory load (or ?load=digits / ?load=pattern):
        digits:  remember 2 (low) or 6 (high) digits during each choice;
-       pattern: remember 2 (low) or 5 (high) filled squares on a 4 x 4 grid.
+       pattern: remember 4 (low) or 8 (high) filled squares on a 5 x 5 grid, shown for 1 second.
    Block order is randomised per participant (or forced with ?order=low or
    ?order=high). Both blocks use the same 44 items (16 conflict, 24 agree, 4 check),
    reshuffled, so the item mix is identical across conditions.
@@ -93,12 +93,14 @@ const CONFIG = {
   CONFLICT_PROPORTION: 0.4,
   PRACTICE_TRIALS: 6,
   DEADLINE_S: 12,              // time allowed for each choice
-  DIGITS_MS: 1500,             // how long the digits stay on screen
+  DIGITS_MS: 1500,             // how long the digits or letters stay on screen
+  PATTERN_MS: 1000,            // how long the pattern stays on screen
+  PATTERN_GRID: 5,             // the pattern grid is PATTERN_GRID x PATTERN_GRID
   FIXATION_MS: 500,
   LOW_DIGITS: 2,
   HIGH_DIGITS: 6,
-  LOW_DOTS: 2,                 // filled squares on the 4 x 4 grid (first guess; calibrate in piloting)
-  HIGH_DOTS: 5,
+  LOW_DOTS: 4,                 // filled squares on the 5 x 5 grid (changed 2026-12-01 from 2 vs 5 on a 4 x 4 grid)
+  HIGH_DOTS: 8,
   LOW_LETTERS: 2,              // consonant strings, such as KT or KTRNMF
   HIGH_LETTERS: 6,
   ITEM_SEED: 20261117,         // fixed seed: every participant sees the same item set
@@ -195,10 +197,10 @@ function makeItemSet(n, seed, nCheck){
   const ids = catIds(); items.forEach((it, i) => { it.cat = ids[i % ids.length]; });   // each kind of item is spread across the session's categories
   return items;
 }
-function makePattern(n){return shuffle([...Array(16).keys()], Math.random).slice(0, n).sort((a,b) => a-b).join("-")}
+function makePattern(n){return shuffle([...Array(CONFIG.PATTERN_GRID**2).keys()], Math.random).slice(0, n).sort((a,b) => a-b).join("-")}
 function patHTML(cells, input, small){
   const on = new Set(String(cells).split("-").filter(x => x !== ""));
-  return `<div class="pat${small ? " small" : ""}">` + [...Array(16).keys()].map(i => input ? `<button type="button" data-i="${i}" aria-label="Square ${i+1}"></button>` : `<div class="${on.has(String(i)) ? "on" : ""}"></div>`).join("") + "</div>";
+  return `<div class="pat${small ? " small" : ""}">` + [...Array(CONFIG.PATTERN_GRID**2).keys()].map(i => input ? `<button type="button" data-i="${i}" aria-label="Square ${i+1}"></button>` : `<div class="${on.has(String(i)) ? "on" : ""}"></div>`).join("") + "</div>";
 }
 function recallHits(shown, got, isPat){
   if (isPat){ const s = new Set(shown.split("-")); return got.split("-").filter(x => x !== "" && s.has(x)).length; }
@@ -236,7 +238,7 @@ async function runTrial(it, nDigits, info){
   const isPat = S.load_type === "pattern", isLet = S.load_type === "letters";
   const digits = isPat ? makePattern(nDigits) : isLet ? makeLetters(nDigits) : makeDigits(nDigits), perm = shuffle([0,1,2,3], Math.random), hidden0 = S.hidden;
   show(isPat ? `<div class="q">Remember this pattern</div>${patHTML(digits, false)}` : `<div class="q">Remember these ${isLet ? "letters" : "digits"}</div><div class="big">${digits}</div>`);
-  await sleep(CONFIG.DIGITS_MS);
+  await sleep(isPat ? CONFIG.PATTERN_MS : CONFIG.DIGITS_MS);
   show('<div class="big">+</div>');
   await sleep(CONFIG.FIXATION_MS);
 
@@ -362,7 +364,7 @@ async function saveRemote(){
   if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_KEY) return "off";
   const body = {participant_id: S.participant_id, order_group: S.order_group, started_at: S.started_at,
     n_trials: S.trials.filter(r => r.phase === "main").length,
-    payload: {config: {trials_per_block: CONFIG.TRIALS_PER_BLOCK, conflict_proportion: CONFIG.CONFLICT_PROPORTION, deadline_s: CONFIG.DEADLINE_S, digits_ms: CONFIG.DIGITS_MS, item_seed: CONFIG.ITEM_SEED, load_type: S.load_type, ratio_shown: CONFIG.SHOW_RATIO},
+    payload: {config: {trials_per_block: CONFIG.TRIALS_PER_BLOCK, conflict_proportion: CONFIG.CONFLICT_PROPORTION, deadline_s: CONFIG.DEADLINE_S, digits_ms: CONFIG.DIGITS_MS, pattern_ms: CONFIG.PATTERN_MS, pattern_grid: CONFIG.PATTERN_GRID, item_seed: CONFIG.ITEM_SEED, load_type: S.load_type, ratio_shown: CONFIG.SHOW_RATIO},
               device: S.device, blocks: S.blocks, trials: rowsOut()}};
   for (let attempt = 0; attempt < 3; attempt++){
     try {
