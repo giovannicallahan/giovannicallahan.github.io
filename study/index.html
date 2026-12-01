@@ -73,7 +73,7 @@ label.check input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
    Design: within-subjects, two blocks.
      Each participant is randomly given one kind of memory load (or ?load=digits / ?load=pattern):
        digits:  remember 2 (low) or 6 (high) digits during each choice;
-       pattern: remember 4 (low) or 8 (high) filled squares on a 5 x 5 grid, shown for 1 second.
+       pattern: remember 4 (low) or 8 (high) filled squares on a 5 x 5 grid.
    Block order is randomised per participant (or forced with ?order=low or
    ?order=high). Both blocks use the same 44 items (16 conflict, 24 agree, 4 check),
    reshuffled, so the item mix is identical across conditions.
@@ -94,7 +94,7 @@ const CONFIG = {
   PRACTICE_TRIALS: 6,
   DEADLINE_S: 12,              // time allowed for each choice
   DIGITS_MS: 1500,             // how long the digits or letters stay on screen
-  PATTERN_MS: 1000,            // how long the pattern stays on screen
+  PATTERN_MS: 1500,            // how long the pattern stays on screen
   PATTERN_GRID: 5,             // the pattern grid is PATTERN_GRID x PATTERN_GRID
   FIXATION_MS: 500,
   LOW_DIGITS: 2,
