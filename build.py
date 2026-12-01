@@ -147,7 +147,8 @@ page("index.html", "Giovanni Callahan — psychology, decisions and the brain",
       <p class="affil">Undergraduate researcher in the Feghhi Lab at Arizona State University</p>
       <p class="lede">I study how people decide where to spend mental and physical effort. I build free
       tools for research and learning: a 3D atlas of <strong>300+ brain structures</strong>, a planner for
-      psychology experiments, and a linear algebra game with <strong>68 missions</strong>.</p>
+      psychology experiments, a maths game with <strong>3,152 missions</strong> across nineteen realms, and
+      a study guide to 44 computational models.</p>
       <p class="ask">I am looking for research assistant and post-baccalaureate positions that begin in 2027.</p>
       <div class="actions">
         <a class="btn btn-primary" href="/experiment.html">See my current research</a>
@@ -664,6 +665,19 @@ page("projects/compneuro.html", "CompNeuro Study Tool — learn computational mo
     <h2 id="cv-h">Works with CogViz</h2>
     <p>The 17 models it shares with <a href="/projects/cogviz.html">CogViz Research Studio</a> open from
     CogViz's Predictions step, so you can learn a model before you choose it for a study.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="share-s">
+  <div class="wrap">
+    <h2 id="share-s">Share it</h2>
+    <div class="share">
+      <img src="/img/qr-compneuro.svg" width="132" height="132" alt="QR code that opens the CompNeuro Study Tool">
+      <div>
+        <p>Scan the code with a phone camera, or share the short link:</p>
+        <p><code>giovannicallahan.github.io/compneuro</code> <button class="btn btn-ghost copy-btn" data-copy="https://giovannicallahan.github.io/compneuro/">Copy link</button></p>
+      </div>
+    </div>
   </div>
 </section>
 """)
