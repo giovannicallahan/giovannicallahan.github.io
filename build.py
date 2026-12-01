@@ -33,7 +33,7 @@ TOOL_FEEDBACK = """
   </div>
 </section>"""
 
-# The four pieces of work shown on the home page and (tools only) on the Tools page.
+# The five pieces of work shown on the home page and (tools only) on the Tools page.
 WORK = [
     ("experiment", "/experiment.html", "Which one is the best value?",
      "My current experiment asks when people stop weighing their options and reach for a rule of thumb.",
@@ -162,8 +162,8 @@ page("index.html", "Giovanni Callahan — psychology, decisions and the brain",
 <section class="section" aria-labelledby="work-h">
   <div class="wrap">
     <h2 id="work-h">Selected work</h2>
-    <ul class="work">
-{work_cards(("experiment", "gyrafold", "cogviz", "vector-guild"))}
+    <ul class="work work-5">
+{work_cards(("experiment", "gyrafold", "cogviz", "vector-guild", "compneuro"))}
     </ul>
   </div>
 </section>
