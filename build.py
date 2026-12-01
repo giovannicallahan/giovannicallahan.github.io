@@ -147,7 +147,7 @@ page("index.html", "Giovanni Callahan — psychology, decisions and the brain",
       <p class="affil">Undergraduate researcher in the Feghhi Lab at Arizona State University</p>
       <p class="lede">I study how people decide where to spend mental and physical effort. I build free
       tools for research and learning: a 3D atlas of <strong>300+ brain structures</strong>, a planner for
-      psychology experiments, a maths game with <strong>3,152 missions</strong> across nineteen realms, and
+      psychology experiments, a higher-maths game with <strong>3,152 missions</strong> across nineteen realms, from calculus to topology, and
       a study guide to 44 computational models.</p>
       <p class="ask">I am looking for research assistant and post-baccalaureate positions that begin in 2027.</p>
       <div class="actions">
