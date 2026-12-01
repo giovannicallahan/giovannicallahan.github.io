@@ -10,6 +10,7 @@ ROOT = Path(__file__).parent
 SITE = "https://giovannicallahan.github.io"
 NEUROAPP = "https://gyrafold.com/"
 COGVIZ = "https://cogviz-research-studio.streamlit.app/"
+COMPNEURO = "https://compneuro-study-tool.onrender.com/"
 GITHUB = "https://github.com/giovannicallahan"
 
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
@@ -50,6 +51,10 @@ WORK = [
      "A maths game that starts from zero. Pick a realm on a 3D star map and build an outpost as you solve its missions.",
      "", ["JavaScript", "Free, no account"],
      "MathCosmos campaign screen"),
+    ("compneuro", "/projects/compneuro.html", "CompNeuro Study Tool",
+     "A guide to 44 computational models of mind and brain. Move a slider, watch the curve change, and read the equation one step at a time.",
+     "", ["Python", "Dash"],
+     "CompNeuro Study Tool page for the drift-diffusion model, with sliders beside a response-time curve"),
 ]
 
 
@@ -163,16 +168,16 @@ page("index.html", "Giovanni Callahan — psychology, decisions and the brain",
 </section>
 """)
 
-# ── Tools (index of the three tools) ─────────────────────────────────────────
+# ── Tools (index of the tools) ─────────────────────────────────────────
 page("projects/index.html", "Tools — Giovanni Callahan",
-     "Three free tools I built for research and learning: a 3D brain atlas, a planner for psychology experiments, and a linear algebra game.",
+     "Four free tools I built for research and learning: a 3D brain atlas, a planner for psychology experiments, a maths game, and a guide to computational models.",
      active="Tools", feedback=True, body=f"""
 <section class="page-hero">
   <div class="wrap">
     <h1>Tools</h1>
-    <p class="lede">Three free tools I built for research and learning. Each runs in a browser, with no account.</p>
-    <ul class="work work-3">
-{work_cards(("gyrafold", "cogviz", "vector-guild"))}
+    <p class="lede">Four free tools I built for research and learning. Each runs in a browser, with no account.</p>
+    <ul class="work">
+{work_cards(("gyrafold", "cogviz", "vector-guild", "compneuro"))}
     </ul>
   </div>
 </section>
@@ -615,15 +620,64 @@ def redirect(path, target, label):
     print("wrote", path)
 
 
+# ── CompNeuro Study Tool ─────────────────────────────────────────────────────
+page("projects/compneuro.html", "CompNeuro Study Tool — learn computational models",
+     "A free browser-based guide to 44 computational models of perception, choice, learning and neurons, each with an interactive chart, the equation built up step by step and questions to check yourself.",
+     active="Tools", feedback=True, body=f"""
+<section class="page-hero">
+  <div class="wrap split">
+    <div>
+      <h1>CompNeuro Study Tool</h1>
+      <p class="lede">A guide to 44 computational models of mind and brain, written for someone starting
+      from zero and still useful once you know the field. Move a slider and watch what the model predicts.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="{COMPNEURO}" {EXT}>Open the study tool</a>
+        <a class="btn btn-ghost" href="#inside">See what's inside</a>
+      </div>
+      <p class="note">Hosted free on Render. If nobody has used it for a while, the first page can take up
+      to 30 seconds to load.</p>
+    </div>
+    <figure class="plot flush">
+      <img src="/img/work-compneuro.webp" width="800" height="500" alt="The drift-diffusion model page: three sliders beside a curve of mean response time against signal strength">
+      <figcaption><span>The page for the drift-diffusion model. Each slider has a plain-language
+      meaning, and the caption under the chart updates as you move it.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="inside" aria-labelledby="inside-h">
+  <div class="wrap">
+    <h2 id="inside-h">What's inside</h2>
+    <ul class="feature-list">
+      <li><strong>44 models in 9 families</strong><span>Perception and psychophysics, decision and choice, response time and effort, learning and memory, the drift-diffusion model, neural networks, dynamical systems, Bayesian models and reinforcement learning.</span></li>
+      <li><strong>The same page for every model</strong><span>The question it answers, an everyday example, an interactive chart, the equation one step at a time, assumptions and limits, three check-yourself questions and references.</span></li>
+      <li><strong>Sliders that explain themselves</strong><span>Each parameter says what it means and what happens to the curve when you raise or lower it, with named presets to try.</span></li>
+      <li><strong>A how-to guide per model</strong><span>What the model is for, how to read its chart, three things to try, how it is used in a study and a common mistake.</span></li>
+      <li><strong>A 3D view</strong><span>For 17 of the models, the curve is drawn across the whole range of one parameter, with the current setting highlighted.</span></li>
+      <li><strong>Beginner and advanced views</strong><span>The advanced view adds derivations, fitting and common variants. A light and a dark theme are built in.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="cv-h">
+  <div class="wrap">
+    <h2 id="cv-h">Works with CogViz</h2>
+    <p>The 17 models it shares with <a href="/projects/cogviz.html">CogViz Research Studio</a> open from
+    CogViz's Predictions step, so you can learn a model before you choose it for a study.</p>
+  </div>
+</section>
+""")
+
 redirect("brain/index.html", NEUROAPP, "Gyrafold")
 redirect("projects/neuroapp.html", "/projects/gyrafold.html", "Gyrafold")
 # Old NeuroApp addresses (the app was renamed Gyrafold)
 for _old in ("index.html", "atlas-viewer.html", "neuron.html", "imaging.html"):
     redirect("neuroapp/" + _old, NEUROAPP + ("" if _old == "index.html" else _old), "Gyrafold")
 redirect("cogviz/index.html", COGVIZ, "CogViz Research Studio")
+redirect("compneuro/index.html", COMPNEURO, "CompNeuro Study Tool")
 
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-urls = ["/", "/projects/", "/projects/gyrafold.html", "/about.html", "/experiment.html", "/projects/cogviz.html", "/projects/vector-guild.html", "/vector-guild/", "/contact.html", "/feedback.html"]
+urls = ["/", "/projects/", "/projects/gyrafold.html", "/about.html", "/experiment.html", "/projects/cogviz.html", "/projects/compneuro.html", "/projects/vector-guild.html", "/vector-guild/", "/contact.html", "/feedback.html"]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                   + "".join(f"  <url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 print("wrote robots.txt, sitemap.xml")

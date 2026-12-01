@@ -485,3 +485,6 @@ body.neuro { background: radial-gradient(ellipse 80% 60% at 70% 0%, #1d2563 0%, 
 @media (max-width: 560px) { .work, .work.work-3 { grid-template-columns: 1fr; } }
 .tool-feedback { border-top: 1px solid var(--grid); padding: 1.5rem 0; }
 .tool-feedback p { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+
+/* Screenshot inside a plot frame (CompNeuro page) */
+.plot img { display: block; width: 100%; height: auto; border-radius: inherit; }
