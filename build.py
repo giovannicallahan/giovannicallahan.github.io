@@ -48,7 +48,7 @@ WORK = [
      "", ["Python", "Streamlit"],
      "CogViz Research Studio preview"),
     ("vector-guild", "/projects/vector-guild.html", "MathCosmos",
-     "A maths game that starts from zero. Pick a realm on a 3D star map and build an outpost as you solve its missions.",
+     "A higher-maths game. Pick a realm on a 3D star map and build an outpost as you solve its missions.",
      "", ["JavaScript", "Free, no account"],
      "MathCosmos campaign screen"),
     ("compneuro", "/projects/compneuro.html", "CompNeuro Study Tool",
@@ -324,13 +324,13 @@ page("experiment.html", "Experiment — which one is the best value?",
 """)
 
 # ── MathCosmos, formerly Vector Guild (introduction; the game itself is /vector-guild/) ───────────
-page("projects/vector-guild.html", "MathCosmos — learn maths from zero, one realm at a time",
-     "A free browser game for learning maths from the beginning: 3,152 missions across nineteen realms, from Foundations to calculus, probability, statistics, logic, number theory, graph theory, abstract algebra, differential equations, real and complex analysis, topology, mechanics, electricity and magnetism, and waves, and every first solve builds part of an outpost.",
+page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm at a time",
+     "A free browser game for learning higher maths: 3,152 missions across nineteen realms, from Foundations to calculus, probability, statistics, logic, number theory, graph theory, abstract algebra, differential equations, real and complex analysis, topology, mechanics, electricity and magnetism, and waves, and every first solve builds part of an outpost.",
      active="Tools", feedback=True, body="""
 <section class="page-hero">
   <div class="wrap">
     <h1>MathCosmos</h1>
-    <p class="lede">A maths game that starts from zero. Choose a realm on a 3D star map, work through its
+    <p class="lede">A higher-maths game, from calculus and linear algebra to topology. Choose a realm on a 3D star map, work through its
     missions, and every first solve builds another part of your outpost. It was called Vector Guild until version 2.0.</p>
     <div class="actions">
       <a class="btn btn-primary" href="/vector-guild/">Play MathCosmos</a>
