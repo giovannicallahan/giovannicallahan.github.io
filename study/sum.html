@@ -65,7 +65,8 @@ table.sum{border-collapse:collapse;margin:10px auto;font-size:15px}table.sum th,
    Part 1 (calibration, no memory load, short time limit): the gap shrinks after three correct
      answers in a row and grows after each error, so it settles near the gap where a rushed
      answer is right about 79% of the time for this person (3-down / 1-up staircase).
-   Part 2 (main task, longer time limit): 2 or 6 letters are held in memory during each trial.
+   Part 2 (main task, longer time limit): a memory load is held during each trial. There are two separate versions:
+     letters (default): 2 or 6 consonants;  ?load=digits: a 2-digit or a 6-digit number.
      The gaps are graded (1, 2, 4, 6, 9 and 14, mostly small and middle ones) and the same in both
      memory loads, so the data show at which gap glancing gives way to adding under each load.
      The gap does not adapt here, so accuracy can differ between the two memory loads.
@@ -93,6 +94,10 @@ const CONFIG = {
 };
 const Q = new URLSearchParams(location.search);
 const DEBUG = Q.get("debug") === "1";
+const NUM = Q.get("load") === "digits";   // number-memory version; letters otherwise
+// Wording for the thing held in memory, so the two versions share one script.
+const W = NUM ? {remember: "Remember this number", type: "Type the number.", label: "Number", was: x => `it was ${x}`, few: "a number", them: "it", intro: "a number", size: n => `a ${n}-digit number`, col: n => `${n}-digit number`, sum: "Numbers"}
+              : {remember: "Remember these letters", type: "Type the letters in order.", label: "Letters", was: x => `they were ${x}`, few: "a few letters", them: "them", intro: "letters", size: n => `${n} letters`, col: n => `${n} letters`, sum: "Letters"};
 { const L = Q.get("limit"); if (L === "none") CONFIG.MAIN_DEADLINE_S = 0; else if (+L >= 3 && +L <= 60) CONFIG.MAIN_DEADLINE_S = +L; }
 if (DEBUG) Object.assign(CONFIG, {CAL_TRIALS: 10, MAIN_ROUNDS: 1});   // demo: 10 calibration trials, 10 per set; nothing is saved
 
@@ -105,7 +110,8 @@ function show(html, top){ card.className = "card" + (top ? " top" : ""); card.in
 function next(label){ return new Promise(r => { $("go").textContent = label || "Continue"; $("go").onclick = r; }); }
 
 const S = {
-  participant_id: "S" + Math.random().toString(36).slice(2, 8).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase(),
+  load_type: NUM ? "digits" : "letters",
+  participant_id: (NUM ? "N" : "S") + Math.random().toString(36).slice(2, 8).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase(),
   order_group: Q.get("order") === "low" ? "low_first" : Q.get("order") === "high" ? "high_first" : (Math.random() < 0.5 ? "low_first" : "high_first"),
   started_at: new Date().toISOString(), consented_at: "", finished_at: "", threshold: "", reversals: 0, effort: {}, trials: [],
   device: {w: innerWidth, h: innerHeight, touch: navigator.maxTouchPoints > 0}
@@ -124,6 +130,8 @@ function makeItem(gap, more){
 }
 const CONS = "BCDFGHJKLMNPQRSTVWXZ".split("");
 const makeLetters = n => shuffle(CONS).slice(0, n).join("");
+// A number of n digits: no leading zero and no digit twice in a row.
+function makeNumber(n){ const d = []; while (d.length < n){ const x = ri(d.length ? 0 : 1, 9); if (d.length && d[d.length - 1] === x) continue; d.push(x); } return d.join(""); }
 
 /* Shows one item and waits for an answer or the time limit. Keys: F = no, J = yes. */
 function askItem(it, deadlineS){
@@ -146,7 +154,7 @@ function askItem(it, deadlineS){
   });
 }
 function record(phase, part, load, n, it, r, extra){
-  S.trials.push(Object.assign({participant_id: S.participant_id, order_group: S.order_group, phase, part, load, trial: n,
+  S.trials.push(Object.assign({participant_id: S.participant_id, load_type: S.load_type, order_group: S.order_group, phase, part, load, trial: n,
     digits: it.digits.join(" "), total: it.total, n: it.N, gap: it.gap, gap_type: "", answer: it.more ? "yes" : "no",
     response: r.response, correct: r.correct, timed_out: r.timed_out, rt_ms: r.rt_ms, deadline_s: "",
     letters_n: "", shown: "", reported: "", mem_correct: "", mem_hits: "", mem_rt_ms: ""}, extra));
@@ -177,26 +185,26 @@ async function calibration(){
   S.threshold = Math.min(12, Math.max(3, Math.round(use.reduce((a, b) => a + b, 0) / use.length)));
 }
 
-/* Part 2: letters, then the item, then recall. */
+/* Part 2: letters or a number, then the item, then recall. */
 async function loadTrial(phase, part, load, n, it, gapType, feedback){
-  const nL = load === "high" ? CONFIG.HIGH_N : CONFIG.LOW_N, letters = makeLetters(nL);
-  show(`<p class="center muted">Remember these letters</p><div class="big">${letters}</div>`);
+  const nL = load === "high" ? CONFIG.HIGH_N : CONFIG.LOW_N, letters = NUM ? makeNumber(nL) : makeLetters(nL);
+  show(`<p class="center muted">${W.remember}</p><div class="big">${letters}</div>`);
   await sleep(CONFIG.LETTER_BASE_MS + CONFIG.LETTER_EACH_MS * nL);
   show(""); await sleep(400);
   const r = await askItem(it, CONFIG.MAIN_DEADLINE_S);
-  show(`<p class="center">Type the letters in order.</p><input id="rec" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="${nL + 2}" aria-label="Letters"><div class="actions"><button class="btn" id="go" type="button">Continue</button></div>`);
+  show(`<p class="center">${W.type}</p><input id="rec" ${NUM ? 'inputmode="numeric"' : ""} autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="${nL + 2}" aria-label="${W.label}"><div class="actions"><button class="btn" id="go" type="button">Continue</button></div>`);
   const t1 = performance.now(); $("rec").focus();
   await new Promise(res => { $("go").onclick = res; $("rec").addEventListener("keydown", e => { if (e.key === "Enter") res(); }); });
-  const got = $("rec").value.toUpperCase().replace(/[^A-Z]/g, "");
+  const got = $("rec").value.toUpperCase().replace(NUM ? /[^0-9]/g : /[^A-Z]/g, "");
   let hits = 0; for (let i = 0; i < letters.length; i++) if (got[i] === letters[i]) hits++;
   record(phase, part, load, n, it, r, {gap_type: gapType, deadline_s: CONFIG.MAIN_DEADLINE_S, letters_n: nL, shown: letters, reported: got,
     mem_correct: got === letters ? 1 : 0, mem_hits: hits, mem_rt_ms: Math.round(performance.now() - t1)});
   if (feedback === "score"){   // main task: brief feedback and a running score, so that being accurate is worth the effort
     const m = S.trials.filter(t => t.phase === "main" && t.part === part);
-    show(`<p class="center ${r.correct ? "ok" : "no"}" style="font-size:22px">${r.timed_out ? "Too slow" : r.correct ? "Correct" : "Not correct"}</p><p class="center">Letters: ${got === letters ? '<span class="ok">correct</span>' : '<span class="no">not correct</span>'}</p><p class="center muted">Score this set: ${m.filter(t => t.correct).length} of ${m.length}</p>`);
+    show(`<p class="center ${r.correct ? "ok" : "no"}" style="font-size:22px">${r.timed_out ? "Too slow" : r.correct ? "Correct" : "Not correct"}</p><p class="center">${W.label}: ${got === letters ? '<span class="ok">correct</span>' : '<span class="no">not correct</span>'}</p><p class="center muted">Score this set: ${m.filter(t => t.correct).length} of ${m.length}</p>`);
     await sleep(CONFIG.SCORE_MS);
   } else if (feedback){
-    show(`<p class="center ${r.correct ? "ok" : "no"}" style="font-size:20px">${r.timed_out ? "Too slow" : r.correct ? "Correct" : "Not correct"}: the total was ${it.total}.</p><p class="center">Letters: ${got === letters ? '<span class="ok">correct</span>' : `<span class="no">not correct</span> (they were ${letters})`}</p><div class="actions"><button class="btn" id="go" type="button">Continue</button></div>`);
+    show(`<p class="center ${r.correct ? "ok" : "no"}" style="font-size:20px">${r.timed_out ? "Too slow" : r.correct ? "Correct" : "Not correct"}: the total was ${it.total}.</p><p class="center">${W.label}: ${got === letters ? '<span class="ok">correct</span>' : `<span class="no">not correct</span> (${W.was(letters)})`}</p><div class="actions"><button class="btn" id="go" type="button">Continue</button></div>`);
     await next();
   }
 }
@@ -215,10 +223,10 @@ async function effort(part, load){
 }
 
 /* ---- Data ---- */
-const CSV_COLS = [["participant_id","Participant ID"],["order_group","Part order"],["phase","Phase"],["part","Part"],["load","Memory load"],["trial","Trial"],
+const CSV_COLS = [["participant_id","Participant ID"],["load_type","Memory type"],["order_group","Part order"],["phase","Phase"],["part","Part"],["load","Memory load"],["trial","Trial"],
   ["digits","Digits"],["total","Total"],["n","Comparison number"],["gap","Gap"],["gap_type","Gap type"],["answer","Correct answer"],["response","Response"],
   ["correct","Correct (1 = yes)"],["timed_out","Timed out (1 = yes)"],["rt_s","Response time (s)"],["deadline_s","Time limit (s)"],
-  ["letters_n","Letters to remember"],["shown","Shown"],["reported","Reported"],["mem_correct","Memory correct (1 = yes)"],["mem_hits","Letters correct"],["mem_rt_s","Memory response time (s)"],
+  ["letters_n","Memory length"],["shown","Shown"],["reported","Reported"],["mem_correct","Memory correct (1 = yes)"],["mem_hits","Memory characters correct"],["mem_rt_s","Memory response time (s)"],
   ["effort","Effort rating (1-7)"],["threshold","Calibrated gap"],["reversals","Staircase reversals"],["started_at","Started at (UTC)"],["finished_at","Finished at (UTC)"],["screen_w","Screen width (px)"],["touch","Touch screen (1 = yes)"]];
 function toCSV(){
   const esc = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -228,11 +236,11 @@ function toCSV(){
 }
 function downloadCSV(){
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toCSV()], {type: "text/csv"}));
-  a.download = `more_or_less_${S.participant_id}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  a.download = `more_or_less_${S.load_type}_${S.participant_id}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
 async function sendPipe(){
   if (DEBUG || !CONFIG.DATAPIPE_ID) return "off";
-  const req = JSON.stringify({experimentID: CONFIG.DATAPIPE_ID, filename: `more_or_less_${S.participant_id}.csv`, data: toCSV()});
+  const req = JSON.stringify({experimentID: CONFIG.DATAPIPE_ID, filename: `more_or_less_${S.load_type}_${S.participant_id}.csv`, data: toCSV()});
   for (let attempt = 0; attempt < 3; attempt++){
     try {
       const res = await fetch("https://pipe.jspsych.org/api/data/", {method: "POST", headers: {"Content-Type": "application/json"}, body: req});
@@ -247,9 +255,9 @@ function summaryHTML(){
   const m = S.trials.filter(t => t.phase === "main"), gaps = [...new Set(CONFIG.MAIN_GAPS)];
   const cell = (load, g) => { const x = m.filter(t => t.load === load && t.gap === g); return x.length ? `<td>${x.filter(t => t.correct).length} of ${x.length}</td><td>${(x.reduce((a, t) => a + t.rt_ms, 0) / x.length / 1000).toFixed(1)} s</td>` : "<td>-</td><td>-</td>"; };
   const mem = load => { const x = m.filter(t => t.load === load); return `${x.filter(t => t.mem_correct).length} of ${x.length}`; };
-  return `<table class="sum"><tr><th>Gap</th><th>2 letters</th><th>Time</th><th>6 letters</th><th>Time</th></tr>
+  return `<table class="sum"><tr><th>Gap</th><th>${W.col(CONFIG.LOW_N)}</th><th>Time</th><th>${W.col(CONFIG.HIGH_N)}</th><th>Time</th></tr>
     ${gaps.map(g => `<tr><td>${g}</td>${cell("low", g)}${cell("high", g)}</tr>`).join("")}</table>
-    <p class="center muted">Letters recalled: ${mem("low")} with 2 letters, ${mem("high")} with 6 letters. Part 1 settled at a gap of ${S.threshold}.</p>`;
+    <p class="center muted">${W.sum} recalled: ${mem("low")} with ${W.size(CONFIG.LOW_N)}, ${mem("high")} with ${W.size(CONFIG.HIGH_N)}. Part 1 settled at a gap of ${S.threshold}.</p>`;
 }
 
 /* ---- Session ---- */
@@ -268,7 +276,7 @@ async function run(){
   <p>If you choose to participate, the task takes about ${mins} minutes and is completed in your web browser. You will be asked to:</p>
   <ul>
   <li>Read brief instructions and complete a first part of ${CONFIG.CAL_TRIALS} quick trials with feedback.</li>
-  <li>Complete two sets of ${perPart} trials each. On each trial you briefly see a few letters to remember, decide whether eight digits add up to more than a given number, and then report the letters.</li>
+  <li>Complete two sets of ${perPart} trials each. On each trial you briefly see ${W.few} to remember, decide whether eight digits add up to more than a given number, and then report ${NUM ? "the number you were remembering" : "the letters"}.</li>
   <li>After each set, rate how much mental effort it took.</li>
   </ul>
   <p>The page records your answers, what you report from memory, and their timing.</p>
@@ -293,12 +301,12 @@ async function run(){
     ${DEBUG ? '<div class="note">Test mode: nothing is saved.</div>' : ""}
     <p>On each trial you will see <b>eight digits</b> and a question such as <b>"Is the total more than 41?"</b> Answer <b>Yes</b> or <b>No</b> (or press <b>J</b> for yes, <b>F</b> for no).</p>
     <p><b>Part 1</b> (${CONFIG.CAL_TRIALS} trials): you have only ${CONFIG.CAL_DEADLINE_S} seconds per trial, so answer as well as you can at a glance. You are told after each one whether you were right.</p>
-    <p><b>Part 2</b> (two sets of ${perPart} trials): before each trial you see a few letters to remember, and you type them after answering. You have ${CONFIG.MAIN_DEADLINE_S ? `up to ${CONFIG.MAIN_DEADLINE_S} seconds` : "as long as you need"} per trial.</p>
+    <p><b>Part 2</b> (two sets of ${perPart} trials): before each trial you see ${W.few} to remember, and you type ${W.them} after answering. You have ${CONFIG.MAIN_DEADLINE_S ? `up to ${CONFIG.MAIN_DEADLINE_S} seconds` : "as long as you need"} per trial.</p>
     <div class="actions"><button class="btn" id="go" type="button">Start part 1</button></div>`, true);
   await next("Start part 1");
   await calibration();
   $("prog").textContent = "";
-  show(`<h1>Part 2</h1><p>Now each trial starts with letters to remember. Hold them in mind, answer the question, then type the letters in order.</p>
+  show(`<h1>Part 2</h1><p>Now each trial starts with ${W.intro} to remember. Hold ${W.them} in mind, answer the question, then ${NUM ? "type the number" : "type the letters in order"}.</p>
     <p>You have ${CONFIG.MAIN_DEADLINE_S ? `up to ${CONFIG.MAIN_DEADLINE_S} seconds` : "as long as you need"} for each question. First, two practice trials.</p><div class="actions"><button class="btn" id="go" type="button">Start practice</button></div>`, true);
   await next("Start practice");
   const pg = 14;
@@ -308,7 +316,7 @@ async function run(){
   for (let p = 0; p < 2; p++){
     const load = order[p], nL = load === "high" ? CONFIG.HIGH_N : CONFIG.LOW_N;
     $("prog").textContent = "";
-    show(`<h1>Set ${p + 1} of 2</h1><p>In this set you will remember <b>${nL} letters</b> on each trial. After each trial you will see whether you were right, and your score for the set. Try to get as many right as you can.</p><div class="actions"><button class="btn" id="go" type="button">Start</button></div>`, true);
+    show(`<h1>Set ${p + 1} of 2</h1><p>In this set you will remember <b>${W.size(nL)}</b> on each trial. After each trial you will see whether you were right, and your score for the set. Try to get as many right as you can.</p><div class="actions"><button class="btn" id="go" type="button">Start</button></div>`, true);
     await next("Start");
     const items = mainItems(p);
     for (let i = 0; i < items.length; i++){

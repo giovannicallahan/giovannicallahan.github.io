@@ -46,10 +46,10 @@ and asks search engines not to index it.
 - Finished sessions are saved to the `pilot_sessions` table of the Supabase project
   `Cognitive_Study`. The page can add rows but cannot read them.
 - `/study/?debug=1` runs a one-minute version that saves nothing.
-- `study/sum.html` is the More or less task (eight digits, "is the total more than N?", 2 or 6 letters held in
-  memory). On 2026-12-02 it replaced the number-memory and letter-memory versions of the product task on the
-  Experiment page and the lab launcher; `/study/?version=A`, `C` or `S` redirect to it. The pattern version
-  (`version=B`) is unchanged. It saves to DataPipe only (`more_or_less_<id>.csv`); `?debug=1` saves nothing.
+- `study/sum.html` is the More or less task (eight digits, "is the total more than N?"). It has two separate versions: letter memory (2 or 6 letters, the default,
+  `version=S`) and number memory (a 2-digit or 6-digit number, `?load=digits`, `version=A`). On 2026-12-02 it replaced the number-memory and letter-memory versions of the product task on the
+  Experiment page and the lab launcher; `/study/?version=A`, `C` or `S` redirect to it (A to the number version). The pattern version
+  (`version=B`) is unchanged. It saves to DataPipe only (`more_or_less_<letters|digits>_<id>.csv`); `?debug=1` saves nothing.
 - `/study/lab.html` is a launcher for lab meetings: three preset versions and a builder. It sets the page's
   options: `load=digits|pattern`, `limit=<seconds>|none`, `ratio=off` (no stated price-health ratio).
 - `CONSENT_IS_DRAFT` is `false` (no draft banner). The PI confirmed on 2026-11-19 that no
