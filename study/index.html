@@ -152,6 +152,13 @@ if (DEBUG) Object.assign(CONFIG, {TRIALS_PER_BLOCK: 5, CHECK_TRIALS_PER_BLOCK: 1
 // and ?ratio=off hides the stated price-health ratio so participants form their own trade-off.
 // ?version=A (number memory, household products), B (pattern memory, food products) or C (letter memory, other everyday goods).
 const VER = (Q.get("version") || "").toUpperCase();
+// The number-memory (A) and letter-memory (C) product versions were replaced on 2026-12-02 by the More or less task (S).
+if (VER === "S" || VER === "A" || VER === "C"){
+  const p = new URLSearchParams(); if (Q.get("debug") === "1") p.set("debug", "1");
+  ["limit", "order"].forEach(k => { if (Q.get(k)) p.set(k, Q.get(k)); });
+  location.replace("/study/sum.html" + (p.toString() ? "?" + p : ""));
+  throw new Error("Redirecting to the More or less task");
+}
 // ?version=D is the reveal version: prices and quality scores start hidden and each box opens on hover or tap, so the
 // order and duration of every look is recorded. It uses letter memory, its own item rules (makeItemTrace) and its own item set.
 const TRACE = VER === "D";

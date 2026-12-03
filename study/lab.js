@@ -6,10 +6,11 @@
     var len = document.getElementById("len").value, load = document.getElementById("load").value;
     var limit = document.getElementById("limit").value, ratio = document.getElementById("ratio").value;
     if (len) q.push("debug=1");
-    if (load) q.push("load=" + load);
-    if (ratio) q.push("ratio=" + ratio);
+    var sum = load === "sum";
+    if (!sum) q.push("load=" + load);
+    if (!sum && ratio) q.push("ratio=" + ratio);
     q.push("limit=" + limit);
-    var url = "/study/?" + q.join("&");
+    var url = (sum ? "/study/sum.html?" : "/study/?") + q.join("&");
     document.getElementById("go").setAttribute("href", url);
     document.getElementById("url").textContent = location.origin + url;
   }

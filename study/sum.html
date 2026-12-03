@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://pipe.jspsych.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>More or less: prototype</title>
+<title>More or less study</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -36,6 +36,9 @@ button,input{font:inherit}
 .scale button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);width:100%;max-width:330px;margin:0 auto}
 .prog{font-size:13px;color:var(--muted);text-align:right;min-height:20px;margin-bottom:6px}
+.consent{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 14px;font-size:15px}
+label.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;color:var(--ink);cursor:pointer}
+label.check input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
 .note{background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;color:var(--ink2);margin:8px 0}
 .ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
 table.sum{border-collapse:collapse;margin:10px auto;font-size:15px}table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:right;color:var(--ink2)}table.sum th:first-child,table.sum td:first-child{text-align:left}
@@ -44,6 +47,7 @@ table.sum{border-collapse:collapse;margin:10px auto;font-size:15px}table.sum th,
 </head>
 <body>
 <main>
+<p class="muted" style="margin:0 0 4px"><a href="/experiment.html" style="color:inherit">← Back to the introduction</a></p>
 <div class="prog" id="prog"></div>
 <div class="card" id="card"></div>
 </main>
@@ -51,7 +55,7 @@ table.sum{border-collapse:collapse;margin:10px auto;font-size:15px}table.sum th,
 <script>
 "use strict";
 /* ============================================================================
-   MORE OR LESS: PROTOTYPE
+   MORE OR LESS: ONLINE COGNITIVE-LOAD TASK
    Feghhi Lab, Arizona State University
 
    Dr. Feghhi's second option for the sum task, plus his adaptive idea:
@@ -68,6 +72,8 @@ table.sum{border-collapse:collapse;margin:10px auto;font-size:15px}table.sum th,
      Each trial ends with right-or-wrong feedback and a running score, so that adding up is worth doing when it is possible.
 
    ?debug=1 gives a short run that saves nothing. ?order=low or ?order=high fixes the part order.
+   ?limit=<seconds> or ?limit=none sets the time limit per question in part 2.
+   The consent statement is the product choice study's, with the task description changed.
    ========================================================================== */
 const CONFIG = {
   DATAPIPE_ID: "pcZJQzoB53Oa",    // same DataPipe experiment as the product choice study
@@ -81,10 +87,13 @@ const CONFIG = {
   MAIN_DEADLINE_S: 12,             // long enough to add if you choose to
   LOW_N: 2, HIGH_N: 6,
   LETTER_BASE_MS: 1000, LETTER_EACH_MS: 500,
-  FEEDBACK_MS: 700, SCORE_MS: 1300
+  FEEDBACK_MS: 700, SCORE_MS: 1300,
+  CONTACT_STUDENT: "Giovanni Callahan (gcallah2@asu.edu)",
+  CONTACT_FACULTY: "Dr. Iman Feghhi (ifeghhi@asu.edu)"
 };
 const Q = new URLSearchParams(location.search);
 const DEBUG = Q.get("debug") === "1";
+{ const L = Q.get("limit"); if (L === "none") CONFIG.MAIN_DEADLINE_S = 0; else if (+L >= 3 && +L <= 60) CONFIG.MAIN_DEADLINE_S = +L; }
 if (DEBUG) Object.assign(CONFIG, {CAL_TRIALS: 10, MAIN_ROUNDS: 1});   // demo: 10 calibration trials, 10 per set; nothing is saved
 
 const $ = id => document.getElementById(id);
@@ -98,7 +107,7 @@ function next(label){ return new Promise(r => { $("go").textContent = label || "
 const S = {
   participant_id: "S" + Math.random().toString(36).slice(2, 8).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase(),
   order_group: Q.get("order") === "low" ? "low_first" : Q.get("order") === "high" ? "high_first" : (Math.random() < 0.5 ? "low_first" : "high_first"),
-  started_at: new Date().toISOString(), finished_at: "", threshold: "", reversals: 0, effort: {}, trials: [],
+  started_at: new Date().toISOString(), consented_at: "", finished_at: "", threshold: "", reversals: 0, effort: {}, trials: [],
   device: {w: innerWidth, h: innerHeight, touch: navigator.maxTouchPoints > 0}
 };
 
@@ -120,7 +129,7 @@ const makeLetters = n => shuffle(CONS).slice(0, n).join("");
 function askItem(it, deadlineS){
   return new Promise(resolve => {
     show(`<div class="q">Is the total <b>more than ${it.N}</b>?</div>
-      <div class="timer"><div id="bar"></div></div>
+      ${deadlineS ? '<div class="timer"><div id="bar"></div></div>' : '<div style="height:32px"></div>'}
       <div class="digits">${it.digits.map(x => `<div>${x}</div>`).join("")}</div>
       <div class="ans"><button id="bn" type="button">No<small>F key</small></button><button id="by" type="button">Yes, more<small>J key</small></button></div>`);
     const t0 = performance.now(); let done = false, raf = 0;
@@ -131,7 +140,7 @@ function askItem(it, deadlineS){
     const key = e => { const k = e.key.toLowerCase(); if (k === "f") finish("no"); else if (k === "j") finish("yes"); };
     document.addEventListener("keydown", key);
     $("bn").onclick = () => finish("no"); $("by").onclick = () => finish("yes");
-    const to = setTimeout(() => finish("", true), deadlineS * 1000);
+    const to = deadlineS ? setTimeout(() => finish("", true), deadlineS * 1000) : 0;
     const tick = () => { const b = $("bar"); if (b && !done){ b.style.width = Math.max(0, 100 - (performance.now() - t0) / (deadlineS * 10)) + "%"; raf = requestAnimationFrame(tick); } };
     tick();
   });
@@ -246,17 +255,51 @@ function summaryHTML(){
 /* ---- Session ---- */
 async function run(){
   const perPart = CONFIG.MAIN_GAPS.length * CONFIG.MAIN_ROUNDS;
-  show(`<h1>More or less</h1>
-    <div class="note">Lab prototype for testing. ${DEBUG ? "Test mode: nothing is saved." : "Your answers are saved without your name."}</div>
+  const mins = DEBUG ? 4 : 12;
+  show(`<h1>More or less study</h1>
+  <div class="consent">
+  <h2>Informed Consent Statement</h2>
+  <p><b>Study Title:</b> Dual-Depletion Performance Study: Online Decision Task<br>
+  <b>Student Researcher:</b> Giovanni Callahan, School of Social and Behavioral Sciences, Arizona State University<br>
+  <b>Faculty Investigator:</b> Dr. Iman Feghhi</p>
+  <h2>Purpose of the Study</h2>
+  <p>We are conducting a research study to understand how people make decisions while managing a mental demand. You must be at least 18 years old to participate.</p>
+  <h2>What You Will Do</h2>
+  <p>If you choose to participate, the task takes about ${mins} minutes and is completed in your web browser. You will be asked to:</p>
+  <ul>
+  <li>Read brief instructions and complete a first part of ${CONFIG.CAL_TRIALS} quick trials with feedback.</li>
+  <li>Complete two sets of ${perPart} trials each. On each trial you briefly see a few letters to remember, decide whether eight digits add up to more than a given number, and then report the letters.</li>
+  <li>After each set, rate how much mental effort it took.</li>
+  </ul>
+  <p>The page records your answers, what you report from memory, and their timing.</p>
+  <h2>Risks and Benefits</h2>
+  <p>The risks associated with this study are expected to be minimal. You may experience temporary mental fatigue, frustration, or boredom. There may be no direct personal benefit. Your participation may help researchers understand decision-making under mental demand.</p>
+  <h2>Voluntary Participation and Withdrawal</h2>
+  <p>Participation is voluntary. You may stop at any time without penalty by closing this page. Responses are sent to the research team only when you reach the end of the task, so nothing is saved if you leave early.</p>
+  <h2>Anonymity and Data Management</h2>
+  <p>Your responses are anonymous. This task does not ask for your name, email address, or other directly identifying information, and no audio or video is recorded. Your responses are labeled with a random code created by this page.</p>
+  <p>Responses are stored in a secured online database with access restricted to authorized research-team members, and may be transferred to secure Arizona State University storage.</p>
+  <p>Results may appear in research reports, presentations, academic assignments, conference materials, or publications, in de-identified or aggregate form. De-identified data may be retained and used in future research. Because responses are not linked to your identity, the research team cannot identify and remove your data after you submit it.</p>
+  <h2>Questions and Contact Information</h2>
+  <p>Student Researcher: ${CONFIG.CONTACT_STUDENT}<br>Faculty Investigator: ${CONFIG.CONTACT_FACULTY}</p>
+  <p>For questions or concerns about your rights as a research participant, or if you believe that you have been placed at risk, you may contact the Chair of the Human Subjects Institutional Review Board through the Arizona State University Office of Research Integrity and Assurance at (480) 965-6788.</p>
+  </div>
+  <label class="check"><input type="checkbox" id="agree"><span>I am at least 18 years old, I have read and understood this information, and I voluntarily agree to participate.</span></label>
+  <div class="actions"><button class="btn" id="go" type="button" disabled>Continue</button></div>`, true);
+  $("agree").onchange = () => { $("go").disabled = !$("agree").checked; };
+  await next("Continue");
+  S.consented_at = new Date().toISOString();
+  show(`<h1>Your task</h1>
+    ${DEBUG ? '<div class="note">Test mode: nothing is saved.</div>' : ""}
     <p>On each trial you will see <b>eight digits</b> and a question such as <b>"Is the total more than 41?"</b> Answer <b>Yes</b> or <b>No</b> (or press <b>J</b> for yes, <b>F</b> for no).</p>
     <p><b>Part 1</b> (${CONFIG.CAL_TRIALS} trials): you have only ${CONFIG.CAL_DEADLINE_S} seconds per trial, so answer as well as you can at a glance. You are told after each one whether you were right.</p>
-    <p><b>Part 2</b> (two sets of ${perPart} trials): before each trial you see a few letters to remember, and you type them after answering. You have up to ${CONFIG.MAIN_DEADLINE_S} seconds per trial.</p>
+    <p><b>Part 2</b> (two sets of ${perPart} trials): before each trial you see a few letters to remember, and you type them after answering. You have ${CONFIG.MAIN_DEADLINE_S ? `up to ${CONFIG.MAIN_DEADLINE_S} seconds` : "as long as you need"} per trial.</p>
     <div class="actions"><button class="btn" id="go" type="button">Start part 1</button></div>`, true);
   await next("Start part 1");
   await calibration();
   $("prog").textContent = "";
   show(`<h1>Part 2</h1><p>Now each trial starts with letters to remember. Hold them in mind, answer the question, then type the letters in order.</p>
-    <p>You have up to ${CONFIG.MAIN_DEADLINE_S} seconds for each question. First, two practice trials.</p><div class="actions"><button class="btn" id="go" type="button">Start practice</button></div>`, true);
+    <p>You have ${CONFIG.MAIN_DEADLINE_S ? `up to ${CONFIG.MAIN_DEADLINE_S} seconds` : "as long as you need"} for each question. First, two practice trials.</p><div class="actions"><button class="btn" id="go" type="button">Start practice</button></div>`, true);
   await next("Start practice");
   const pg = 14;
   $("prog").textContent = "Practice 1 of 2"; await loadTrial("practice", 0, "low", 1, makeItem(pg, true), "easy", true);

@@ -30,22 +30,21 @@ select{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px
 <body>
 <main>
 <p><a href="/experiment.html" style="color:inherit">← Back to the introduction</a></p>
-<h1>Product choice: versions to try</h1>
-<p>Each button opens a one-minute demo that saves nothing. Use the builder at the bottom to change the time limit or run a full session.</p>
+<h1>Experiment: versions to try</h1>
+<p>Each button opens a short demo that saves nothing. Use the builder at the bottom to change the time limit or run a full session.</p>
 
-<h2>Three versions</h2>
+<h2>Two tasks</h2>
 <div class="presets">
-  <div class="preset"><h3>A. Number memory</h3><p>Remember 2 or 6 digits. Household products. 12 seconds per choice.</p><a class="btn" href="/study/?debug=1&amp;load=digits&amp;limit=12">Try A</a></div>
-  <div class="preset"><h3>B. Pattern memory</h3><p>Remember 4 or 8 squares on a 5 × 5 grid. Food products. 12 seconds per choice.</p><a class="btn" href="/study/?debug=1&amp;load=pattern&amp;limit=12">Try B</a></div>
-  <div class="preset"><h3>C. Letter memory</h3><p>Remember 2 or 6 letters. Other everyday goods. 12 seconds per choice.</p><a class="btn" href="/study/?debug=1&amp;load=letters&amp;limit=12">Try C</a></div>
+  <div class="preset"><h3>More or less</h3><p>Remember 2 or 6 letters. Do eight digits add up to more than a number? 12 seconds per trial. Replaced the number and letter versions of Product choice on 2026-12-02.</p><a class="btn" href="/study/sum.html?debug=1">Try it</a></div>
+  <div class="preset"><h3>Product choice</h3><p>Remember 4 or 8 squares on a 5 × 5 grid. Food products. 12 seconds per choice.</p><a class="btn" href="/study/?debug=1&amp;load=pattern&amp;limit=12">Try it</a></div>
 </div>
 
 <h2>Build your own</h2>
 <div class="box">
-  <div class="row"><label for="load">Memory task</label><select id="load"><option value="digits">Numbers (2 vs 6 digits), household products</option><option value="pattern">Pattern (4 vs 8 squares), food products</option><option value="letters">Letters (2 vs 6 letters), other everyday goods</option><option value="">Random, as in the live study</option></select></div>
+  <div class="row"><label for="load">Task</label><select id="load"><option value="sum">More or less (2 vs 6 letters)</option><option value="pattern">Product choice (4 vs 8 squares), food products</option></select></div>
   <div class="row"><label for="limit">Time limit per choice</label><select id="limit"><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option><option value="12" selected>12 seconds</option><option value="20">20 seconds</option><option value="none">No limit</option></select></div>
-  <div class="row"><label for="ratio">Price-health rule</label><select id="ratio"><option value="">Stated ($1 ≈ 3 health points)</option><option value="off">Not stated (own trade-off)</option></select></div>
-  <div class="row"><label for="len">Length</label><select id="len"><option value="1">Demo: about 3 minutes, saves nothing</option><option value="">Full: about 15 minutes, saves to the database</option></select></div>
+  <div class="row"><label for="ratio">Price-health rule (Product choice only)</label><select id="ratio"><option value="">Stated ($1 ≈ 3 health points)</option><option value="off">Not stated (own trade-off)</option></select></div>
+  <div class="row"><label for="len">Length</label><select id="len"><option value="1">Demo: about 4 minutes, saves nothing</option><option value="">Full: 12 to 15 minutes, saved</option></select></div>
   <p class="link" id="url"></p>
   <a class="btn" id="go" href="/study/">Open this version</a>
 </div>

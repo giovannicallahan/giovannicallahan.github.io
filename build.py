@@ -284,31 +284,30 @@ page("about.html", "About — Giovanni Callahan",
 """)
 
 # ── Experiment (introduction; the task itself is /study/) ────────────────────
-page("experiment.html", "Experiment — which one is the best value?",
-     "An online decision experiment: pick the best-value brand of an everyday product while holding a few digits or a pattern in mind. About 15 minutes in your browser.",
+page("experiment.html", "Experiment — when do people reach for a rule of thumb?",
+     "Two online decision tasks: judge whether eight digits add up to more than a number while holding letters in mind, or pick the best-value brand while holding a pattern in mind. 12 to 15 minutes in your browser.",
      active="Experiment", body="""
 <section class="page-hero">
   <div class="wrap split">
     <div>
-      <h1>Which one is the best value?</h1>
-      <p class="lede">My current experiment asks when people stop weighing their options and reach for a
-      rule of thumb. You pick the best value among four brands of an everyday product, such as pasta, bread or laundry detergent, while holding something in mind: a few digits, a string of letters, or a pattern of squares.</p>
+      <h1>When do people reach for a rule of thumb?</h1>
+      <p class="lede">My current experiment asks when people stop working an answer out and reach for a
+      rule of thumb. There are two tasks. In More or less, you decide whether eight digits add up to more than a given number while holding a string of letters in mind. In Product choice, you pick the best value among four brands of a food product while holding a pattern of squares in mind.</p>
       <form class="version-form" action="/study/" method="get">
         <div class="field"><label for="v-type">Version</label>
           <select id="v-type" name="version">
-            <option value="A">Number memory, household products</option>
-            <option value="B">Pattern memory, food products</option>
-            <option value="C">Letter memory, other everyday goods</option>
+            <option value="S">More or less: digit totals, letter memory</option>
+            <option value="B">Product choice: food products, pattern memory</option>
           </select></div>
-        <div class="field"><label for="v-limit">Time limit per choice</label>
+        <div class="field"><label for="v-limit">Time limit per trial</label>
           <select id="v-limit" name="limit">
             <option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option>
             <option value="12" selected>12 seconds</option><option value="20">20 seconds</option><option value="none">No limit</option>
           </select></div>
         <div class="field"><label for="v-len">Length</label>
           <select id="v-len" name="debug">
-            <option value="1">Demo: about 3 minutes, not saved</option>
-            <option value="0">Full: 15 minutes, saved</option>
+            <option value="1">Demo: about 4 minutes, not saved</option>
+            <option value="0">Full: 12 to 15 minutes, saved</option>
           </select></div>
         <button class="btn btn-primary" type="submit">Start</button>
       </form>
@@ -320,7 +319,7 @@ page("experiment.html", "Experiment — which one is the best value?",
         <tr><th>Price</th><td>$1.25</td><td class="best">$1.75</td><td>$3.50</td><td>$2.50</td></tr>
         <tr><th>Quality</th><td>3/10</td><td class="best">9/10</td><td>10/10</td><td>4/10</td></tr>
       </tbody>
-      <caption>An example pasta trial. The cheapest brand is not the best value here.</caption>
+      <caption>An example Product choice trial. The cheapest brand is not the best value here.</caption>
     </table>
   </div>
 </section>
@@ -328,11 +327,11 @@ page("experiment.html", "Experiment — which one is the best value?",
   <div class="wrap">
     <div class="section-head"><h2 id="expect-h">What to expect</h2></div>
     <ul class="feature-list">
-      <li><strong>A short practice first</strong><span>Six practice trials with feedback, so the rule is clear before anything counts.</span></li>
-      <li><strong>Three versions</strong><span>Number memory: hold a few digits while choosing household products. Pattern memory: hold squares on a grid while choosing food products. Letter memory: hold a string of letters while choosing other everyday goods, such as pens and umbrellas. Every brand name is made up.</span></li>
-      <li><strong>Two parts of 44 choices</strong><span>One part has a small memory load on each trial and the other a larger one.</span></li>
+      <li><strong>A short practice first</strong><span>Each task starts with practice trials and feedback, so the rule is clear before anything counts.</span></li>
+      <li><strong>Two tasks</strong><span>More or less: hold a string of letters while judging whether eight digits add up to more than a given number. Product choice: hold squares on a grid while choosing among food products with made-up brand names.</span></li>
+      <li><strong>Two parts</strong><span>One part has a small memory load on each trial and the other a larger one: 20 trials each in More or less, 44 choices each in Product choice.</span></li>
       <li><strong>Anonymous responses</strong><span>The task does not ask for your name or email. Your choices and their timing are saved under a random code when you finish.</span></li>
-      <li><strong>Just looking?</strong><span>The one-minute demo runs a few trials and saves nothing. A full session saves your responses.</span></li>
+      <li><strong>Just looking?</strong><span>The demo runs a few trials and saves nothing. A full session saves your responses.</span></li>
     </ul>
   </div>
 </section>
