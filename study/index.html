@@ -352,21 +352,26 @@ const CSV_COLS = [
   ["tab_hidden", "Times tab was hidden"], ["deadline_s", "Time limit (s, 0 = none)"], ["ratio_shown", "Ratio shown (1 = yes)"],
   ["effort_1to7", "Effort rating (1-7)"], ["self_report_compare_pct", "Self-reported careful trials (%)"]
 ];
-function toCSV(){
+// extra: [[header, value], ...] columns added to every row (the copy sent to DataPipe carries the session details this way).
+function toCSV(extra = []){
   const esc = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  return [CSV_COLS.map(c => esc(c[1])).join(",")].concat(rowsOut().map(r => CSV_COLS.map(([k, h, f]) => esc(f ? f(r[k]) : r[k])).join(","))).join("\n");
+  return [CSV_COLS.map(c => esc(c[1])).concat(extra.map(e => esc(e[0]))).join(",")]
+    .concat(rowsOut().map(r => CSV_COLS.map(([k, h, f]) => esc(f ? f(r[k]) : r[k])).concat(extra.map(e => esc(e[1]))).join(","))).join("\n");
 }
 function downloadCSV(){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([toCSV()], {type: "text/csv"}));
   a.download = `product_choice_${S.participant_id}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
-// Each finished session goes to two places: DataPipe (which files it in the researcher's own storage)
-// and Supabase. One success is enough for "saved"; a place that already has the session is not sent to again.
+// Each finished session goes to two places: DataPipe (a CSV file in the researcher's own storage)
+// and Supabase (the full record). One success is enough for "saved"; a place that already has the session is not sent to again.
 const SENT = {pipe: false, supabase: false};
-async function sendPipe(body){
+async function sendPipe(){
   if (!CONFIG.DATAPIPE_ID) return false;
-  const req = JSON.stringify({experimentID: CONFIG.DATAPIPE_ID, filename: `product_choice_${S.participant_id}.json`, data: JSON.stringify(body)});
+  // Same readable table as the download button, plus the session details as extra columns.
+  const d = S.device || {};
+  const csv = toCSV([["Started at (UTC)", S.started_at], ["Finished at (UTC)", S.finished_at], ["Screen width (px)", d.viewport_w], ["Screen height (px)", d.viewport_h], ["Touch screen (1 = yes)", d.touch ? 1 : 0]]);
+  const req = JSON.stringify({experimentID: CONFIG.DATAPIPE_ID, filename: `product_choice_${S.participant_id}.csv`, data: csv});
   for (let attempt = 0; attempt < 3; attempt++){
     try {
       const res = await fetch("https://pipe.jspsych.org/api/data/", {method: "POST", headers: {"Content-Type": "application/json"}, body: req});
@@ -401,7 +406,7 @@ async function saveRemote(){
     payload: {config: {trials_per_block: CONFIG.TRIALS_PER_BLOCK, conflict_proportion: CONFIG.CONFLICT_PROPORTION, deadline_s: CONFIG.DEADLINE_S, digits_ms: CONFIG.DIGITS_MS, pattern_ms: CONFIG.PATTERN_MS, pattern_grid: CONFIG.PATTERN_GRID, item_seed: CONFIG.ITEM_SEED, load_type: S.load_type, ratio_shown: CONFIG.SHOW_RATIO},
               device: S.device, blocks: S.blocks, trials: rowsOut()}};
   await Promise.all([
-    SENT.pipe ? null : sendPipe(body).then(ok => { SENT.pipe = ok; }),
+    SENT.pipe ? null : sendPipe().then(ok => { SENT.pipe = ok; }),
     SENT.supabase ? null : sendSupabase(body).then(ok => { SENT.supabase = ok; })
   ]);
   return (SENT.pipe || SENT.supabase) ? "saved" : "failed";
