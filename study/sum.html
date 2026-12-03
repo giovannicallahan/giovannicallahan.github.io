@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://pipe.jspsych.org; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More or less: prototype</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--bg:#fafaf8;--card:#fff;--ink:#1d1d1b;--ink2:#55534e;--muted:#8a8882;--line:#e2e0d9;--accent:#2a78d6;--good:#1b8a4b;--bad:#c23b3b;--tile:#f3f2ee}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--card:#232321;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8d86;--line:#3a3936;--accent:#5a9cf0;--good:#3fb36f;--bad:#e06464;--tile:#2c2c2a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 14px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px;min-height:420px;display:flex;flex-direction:column;justify-content:center}
+.card.top{justify-content:flex-start}
+h1{font-size:23px;font-weight:600;margin:0 0 10px}h2{font-size:17px;font-weight:600;margin:18px 0 4px}
+p,li{color:var(--ink2)}p{margin:6px 0 10px}ul{margin:6px 0 10px;padding-left:22px}
+.center{text-align:center}.muted{color:var(--muted);font-size:14px}
+button,input{font:inherit}
+.btn{display:inline-block;padding:11px 22px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-size:16px}
+.btn:disabled{opacity:.4;cursor:default}.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big{font-size:44px;font-weight:600;letter-spacing:.14em;text-align:center;font-variant-numeric:tabular-nums}
+.q{font-size:21px;text-align:center;color:var(--ink);margin-bottom:6px}.q b{font-size:27px;font-variant-numeric:tabular-nums}
+.timer{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 16px}.timer>div{height:100%;width:100%;background:var(--accent)}
+.digits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:520px;margin:0 auto 18px;width:100%}
+.digits div{height:58px;border-radius:8px;border:1px solid var(--line);background:var(--tile);font-size:27px;font-weight:600;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:0 auto;width:100%}
+.ans button{padding:16px 8px;border-radius:10px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font-size:18px;font-weight:600;cursor:pointer}
+.ans small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+#rec{display:block;margin:10px auto;width:100%;max-width:300px;text-align:center;font-size:30px;letter-spacing:.14em;text-transform:uppercase;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.scale{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}
+.scale button{width:42px;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.scale button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);width:100%;max-width:330px;margin:0 auto}
+.prog{font-size:13px;color:var(--muted);text-align:right;min-height:20px;margin-bottom:6px}
+.note{background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;color:var(--ink2);margin:8px 0}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+table.sum{border-collapse:collapse;margin:10px auto;font-size:15px}table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:right;color:var(--ink2)}table.sum th:first-child,table.sum td:first-child{text-align:left}
+@media (max-width:480px){.card{padding:18px 12px}.digits{gap:4px}.digits div{height:50px;font-size:22px}.big{font-size:34px}.scale button{width:36px;height:40px}}
+</style>
+</head>
+<body>
+<main>
+<div class="prog" id="prog"></div>
+<div class="card" id="card"></div>
+</main>
+
+<script>
+"use strict";
+/* ============================================================================
+   MORE OR LESS: PROTOTYPE
+   Feghhi Lab, Arizona State University
+
+   Dr. Feghhi's second option for the sum task, plus his adaptive idea:
+     Each trial shows eight digits and asks "Is the total more than N?" N changes every trial.
+     When the gap between the total and N is large, a glance is enough; when it is small, you have to add.
+
+   Part 1 (calibration, no memory load, short time limit): the gap shrinks after three correct
+     answers in a row and grows after each error, so it settles near the gap where a rushed
+     answer is right about 79% of the time for this person (3-down / 1-up staircase).
+   Part 2 (main task, longer time limit): 2 or 6 letters are held in memory during each trial.
+     Most trials use a gap above the person's own threshold (a glance usually works); some use
+     a gap of 1 or 2 (adding is needed). The gap does not adapt here, so accuracy can differ
+     between the two memory loads.
+
+   ?debug=1 gives a short run that saves nothing. ?order=low or ?order=high fixes the part order.
+   ========================================================================== */
+const CONFIG = {
+  DATAPIPE_ID: "pcZJQzoB53Oa",    // same DataPipe experiment as the product choice study
+  N_DIGITS: 8,
+  N_MIN: 30, N_MAX: 50,            // the comparison number is drawn evenly from this range, so it says nothing about the answer
+  CAL_TRIALS: 24,
+  CAL_DEADLINE_S: 4,               // rushed: enough for a glance, not for adding eight digits
+  CAL_START_GAP: 14, GAP_MIN: 1, GAP_MAX: 18,
+  MAIN_EASY: 6, MAIN_CLOSE: 4,     // per part
+  MAIN_DEADLINE_S: 12,             // long enough to add if you choose to
+  CLOSE_GAPS: [1, 2],
+  LOW_N: 2, HIGH_N: 6,
+  LETTER_BASE_MS: 1000, LETTER_EACH_MS: 500,
+  FEEDBACK_MS: 700
+};
+const Q = new URLSearchParams(location.search);
+const DEBUG = Q.get("debug") === "1";
+if (DEBUG) Object.assign(CONFIG, {CAL_TRIALS: 8, MAIN_EASY: 2, MAIN_CLOSE: 2});
+
+const $ = id => document.getElementById(id);
+const card = $("card");
+const ri = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function show(html, top){ card.className = "card" + (top ? " top" : ""); card.innerHTML = html; window.scrollTo(0, 0); }
+function next(label){ return new Promise(r => { $("go").textContent = label || "Continue"; $("go").onclick = r; }); }
+
+const S = {
+  participant_id: "S" + Math.random().toString(36).slice(2, 8).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase(),
+  order_group: Q.get("order") === "low" ? "low_first" : Q.get("order") === "high" ? "high_first" : (Math.random() < 0.5 ? "low_first" : "high_first"),
+  started_at: new Date().toISOString(), finished_at: "", threshold: "", reversals: 0, effort: {}, trials: [],
+  device: {w: innerWidth, h: innerHeight, touch: navigator.maxTouchPoints > 0}
+};
+
+/* One item: eight digits (1-9) whose total is `gap` above or below N. */
+function makeItem(gap, more){
+  for (;;){
+    const N = ri(CONFIG.N_MIN, CONFIG.N_MAX), total = more ? N + gap : N - gap;
+    if (total < CONFIG.N_DIGITS * 2 || total > CONFIG.N_DIGITS * 8) continue;
+    const d = Array.from({length: CONFIG.N_DIGITS}, () => ri(1, 9));
+    let s = d.reduce((a, b) => a + b, 0), guard = 0;
+    while (s !== total && guard++ < 2000){ const i = ri(0, d.length - 1); if (s < total && d[i] < 9){ d[i]++; s++; } else if (s > total && d[i] > 1){ d[i]--; s--; } }
+    if (s === total) return {digits: shuffle(d), total, N, gap, more};
+  }
+}
+const CONS = "BCDFGHJKLMNPQRSTVWXZ".split("");
+const makeLetters = n => shuffle(CONS).slice(0, n).join("");
+
+/* Shows one item and waits for an answer or the time limit. Keys: F = no, J = yes. */
+function askItem(it, deadlineS){
+  return new Promise(resolve => {
+    show(`<div class="q">Is the total <b>more than ${it.N}</b>?</div>
+      <div class="timer"><div id="bar"></div></div>
+      <div class="digits">${it.digits.map(x => `<div>${x}</div>`).join("")}</div>
+      <div class="ans"><button id="bn" type="button">No<small>F key</small></button><button id="by" type="button">Yes, more<small>J key</small></button></div>`);
+    const t0 = performance.now(); let done = false, raf = 0;
+    const finish = (resp, timedOut) => {
+      if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(to); document.removeEventListener("keydown", key);
+      resolve({response: resp, timed_out: timedOut ? 1 : 0, rt_ms: Math.round(performance.now() - t0), correct: !timedOut && (resp === "yes") === it.more ? 1 : 0});
+    };
+    const key = e => { const k = e.key.toLowerCase(); if (k === "f") finish("no"); else if (k === "j") finish("yes"); };
+    document.addEventListener("keydown", key);
+    $("bn").onclick = () => finish("no"); $("by").onclick = () => finish("yes");
+    const to = setTimeout(() => finish("", true), deadlineS * 1000);
+    const tick = () => { const b = $("bar"); if (b && !done){ b.style.width = Math.max(0, 100 - (performance.now() - t0) / (deadlineS * 10)) + "%"; raf = requestAnimationFrame(tick); } };
+    tick();
+  });
+}
+function record(phase, part, load, n, it, r, extra){
+  S.trials.push(Object.assign({participant_id: S.participant_id, order_group: S.order_group, phase, part, load, trial: n,
+    digits: it.digits.join(" "), total: it.total, n: it.N, gap: it.gap, gap_type: "", answer: it.more ? "yes" : "no",
+    response: r.response, correct: r.correct, timed_out: r.timed_out, rt_ms: r.rt_ms, deadline_s: "",
+    letters_n: "", shown: "", reported: "", mem_correct: "", mem_hits: "", mem_rt_ms: ""}, extra));
+}
+
+/* Part 1: 3-down / 1-up staircase on the gap. */
+async function calibration(){
+  let gap = CONFIG.CAL_START_GAP, run = 0, lastDir = 0, rev = [];
+  const hist = [];
+  for (let t = 1; t <= CONFIG.CAL_TRIALS; t++){
+    $("prog").textContent = `Part 1: ${t} of ${CONFIG.CAL_TRIALS}`;
+    const it = makeItem(gap, Math.random() < 0.5);
+    const r = await askItem(it, CONFIG.CAL_DEADLINE_S);
+    record("calibration", 0, "none", t, it, r, {gap_type: "staircase", deadline_s: CONFIG.CAL_DEADLINE_S});
+    hist.push(gap);
+    show(`<p class="center ${r.correct ? "ok" : "no"}" style="font-size:22px">${r.timed_out ? "Too slow" : r.correct ? "Correct" : "Not correct"}</p>`);
+    await sleep(CONFIG.FEEDBACK_MS);
+    const step = rev.length < 2 ? 4 : rev.length < 4 ? 2 : 1;
+    let dir = 0;
+    if (r.correct){ if (++run === 3){ run = 0; dir = -1; } } else { run = 0; dir = 1; }
+    if (dir){
+      if (lastDir && dir !== lastDir) rev.push(gap);
+      lastDir = dir; gap = Math.min(CONFIG.GAP_MAX, Math.max(CONFIG.GAP_MIN, gap + dir * step));
+    }
+  }
+  const use = rev.length >= 2 ? rev.slice(-6) : hist.slice(-8);
+  S.reversals = rev.length;
+  S.threshold = Math.min(12, Math.max(3, Math.round(use.reduce((a, b) => a + b, 0) / use.length)));
+}
+
+/* Part 2: letters, then the item, then recall. */
+async function loadTrial(phase, part, load, n, it, gapType, feedback){
+  const nL = load === "high" ? CONFIG.HIGH_N : CONFIG.LOW_N, letters = makeLetters(nL);
+  show(`<p class="center muted">Remember these letters</p><div class="big">${letters}</div>`);
+  await sleep(CONFIG.LETTER_BASE_MS + CONFIG.LETTER_EACH_MS * nL);
+  show(""); await sleep(400);
+  const r = await askItem(it, CONFIG.MAIN_DEADLINE_S);
+  show(`<p class="center">Type the letters in order.</p><input id="rec" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="${nL + 2}" aria-label="Letters"><div class="actions"><button class="btn" id="go" type="button">Continue</button></div>`);
+  const t1 = performance.now(); $("rec").focus();
+  await new Promise(res => { $("go").onclick = res; $("rec").addEventListener("keydown", e => { if (e.key === "Enter") res(); }); });
+  const got = $("rec").value.toUpperCase().replace(/[^A-Z]/g, "");
+  let hits = 0; for (let i = 0; i < letters.length; i++) if (got[i] === letters[i]) hits++;
+  record(phase, part, load, n, it, r, {gap_type: gapType, deadline_s: CONFIG.MAIN_DEADLINE_S, letters_n: nL, shown: letters, reported: got,
+    mem_correct: got === letters ? 1 : 0, mem_hits: hits, mem_rt_ms: Math.round(performance.now() - t1)});
+  if (feedback){
+    show(`<p class="center ${r.correct ? "ok" : "no"}" style="font-size:20px">${r.timed_out ? "Too slow" : r.correct ? "Correct" : "Not correct"}: the total was ${it.total}.</p><p class="center">Letters: ${got === letters ? '<span class="ok">correct</span>' : `<span class="no">not correct</span> (they were ${letters})`}</p><div class="actions"><button class="btn" id="go" type="button">Continue</button></div>`);
+    await next();
+  }
+}
+function mainItems(){
+  const easyGap = Math.min(CONFIG.GAP_MAX, Math.max(S.threshold + 3, Math.round(S.threshold * 1.5)));
+  const items = [];
+  for (let i = 0; i < CONFIG.MAIN_EASY; i++) items.push({it: makeItem(easyGap, i % 2 === 0), type: "easy"});
+  for (let i = 0; i < CONFIG.MAIN_CLOSE; i++) items.push({it: makeItem(CONFIG.CLOSE_GAPS[i % CONFIG.CLOSE_GAPS.length], i % 4 < 2 ? i % 2 === 0 : i % 2 === 1), type: "close"});
+  return shuffle(items);
+}
+async function effort(part, load){
+  show(`<p class="center">How much mental effort did that part take?</p><div class="scale">${[1,2,3,4,5,6,7].map(i => `<button type="button" data-v="${i}">${i}</button>`).join("")}</div><div class="ends"><span>Very little</span><span>A great deal</span></div><div class="actions"><button class="btn" id="go" type="button" disabled>Continue</button></div>`);
+  card.querySelectorAll(".scale button").forEach(b => b.onclick = () => { card.querySelectorAll(".scale button").forEach(x => x.classList.remove("on")); b.classList.add("on"); S.effort[load] = +b.dataset.v; $("go").disabled = false; });
+  await next();
+}
+
+/* ---- Data ---- */
+const CSV_COLS = [["participant_id","Participant ID"],["order_group","Part order"],["phase","Phase"],["part","Part"],["load","Memory load"],["trial","Trial"],
+  ["digits","Digits"],["total","Total"],["n","Comparison number"],["gap","Gap"],["gap_type","Gap type"],["answer","Correct answer"],["response","Response"],
+  ["correct","Correct (1 = yes)"],["timed_out","Timed out (1 = yes)"],["rt_s","Response time (s)"],["deadline_s","Time limit (s)"],
+  ["letters_n","Letters to remember"],["shown","Shown"],["reported","Reported"],["mem_correct","Memory correct (1 = yes)"],["mem_hits","Letters correct"],["mem_rt_s","Memory response time (s)"],
+  ["effort","Effort rating (1-7)"],["threshold","Calibrated gap"],["reversals","Staircase reversals"],["started_at","Started at (UTC)"],["finished_at","Finished at (UTC)"],["screen_w","Screen width (px)"],["touch","Touch screen (1 = yes)"]];
+function toCSV(){
+  const esc = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = S.trials.map(t => Object.assign({}, t, {rt_s: (t.rt_ms / 1000).toFixed(2), mem_rt_s: t.mem_rt_ms === "" ? "" : (t.mem_rt_ms / 1000).toFixed(2),
+    effort: S.effort[t.load] || "", threshold: S.threshold, reversals: S.reversals, started_at: S.started_at, finished_at: S.finished_at, screen_w: S.device.w, touch: S.device.touch ? 1 : 0}));
+  return [CSV_COLS.map(c => esc(c[1])).join(",")].concat(rows.map(r => CSV_COLS.map(c => esc(r[c[0]])).join(","))).join("\n");
+}
+function downloadCSV(){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toCSV()], {type: "text/csv"}));
+  a.download = `more_or_less_${S.participant_id}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+async function sendPipe(){
+  if (DEBUG || !CONFIG.DATAPIPE_ID) return "off";
+  const req = JSON.stringify({experimentID: CONFIG.DATAPIPE_ID, filename: `more_or_less_${S.participant_id}.csv`, data: toCSV()});
+  for (let attempt = 0; attempt < 3; attempt++){
+    try {
+      const res = await fetch("https://pipe.jspsych.org/api/data/", {method: "POST", headers: {"Content-Type": "application/json"}, body: req});
+      if (res.status === 201 || res.status === 202) return "saved";
+      if (res.status === 400){ let code = ""; try { code = (await res.json()).error || ""; } catch (e) {} return code === "FILE_EXISTS" ? "saved" : "failed"; }
+    } catch (e) {}
+    await sleep(1200);
+  }
+  return "failed";
+}
+function summaryHTML(){
+  const m = S.trials.filter(t => t.phase === "main"), cell = (load, type) => {
+    const x = m.filter(t => t.load === load && t.gap_type === type); if (!x.length) return "<td>-</td><td>-</td>";
+    return `<td>${x.filter(t => t.correct).length} of ${x.length}</td><td>${(x.reduce((a, t) => a + t.rt_ms, 0) / x.length / 1000).toFixed(1)} s</td>`;
+  };
+  const mem = load => { const x = m.filter(t => t.load === load); return `${x.filter(t => t.mem_correct).length} of ${x.length}`; };
+  return `<table class="sum"><tr><th></th><th>Correct</th><th>Time</th></tr>
+    <tr><td>2 letters, large gap</td>${cell("low","easy")}</tr><tr><td>2 letters, small gap</td>${cell("low","close")}</tr>
+    <tr><td>6 letters, large gap</td>${cell("high","easy")}</tr><tr><td>6 letters, small gap</td>${cell("high","close")}</tr></table>
+    <p class="center muted">Letters recalled: ${mem("low")} with 2 letters, ${mem("high")} with 6 letters. Your calibrated gap was ${S.threshold}.</p>`;
+}
+
+/* ---- Session ---- */
+async function run(){
+  const perPart = CONFIG.MAIN_EASY + CONFIG.MAIN_CLOSE;
+  show(`<h1>More or less</h1>
+    <div class="note">Lab prototype for testing. ${DEBUG ? "Test mode: nothing is saved." : "Your answers are saved without your name."}</div>
+    <p>On each trial you will see <b>eight digits</b> and a question such as <b>"Is the total more than 41?"</b> Answer <b>Yes</b> or <b>No</b> (or press <b>J</b> for yes, <b>F</b> for no).</p>
+    <p><b>Part 1</b> (${CONFIG.CAL_TRIALS} trials): you have only ${CONFIG.CAL_DEADLINE_S} seconds per trial, so answer as well as you can at a glance. You are told after each one whether you were right.</p>
+    <p><b>Part 2</b> (two sets of ${perPart} trials): before each trial you see a few letters to remember, and you type them after answering. You have up to ${CONFIG.MAIN_DEADLINE_S} seconds per trial.</p>
+    <div class="actions"><button class="btn" id="go" type="button">Start part 1</button></div>`, true);
+  await next("Start part 1");
+  await calibration();
+  $("prog").textContent = "";
+  show(`<h1>Part 2</h1><p>Now each trial starts with letters to remember. Hold them in mind, answer the question, then type the letters in order.</p>
+    <p>You have up to ${CONFIG.MAIN_DEADLINE_S} seconds for each question. First, two practice trials.</p><div class="actions"><button class="btn" id="go" type="button">Start practice</button></div>`, true);
+  await next("Start practice");
+  const pg = Math.min(CONFIG.GAP_MAX, S.threshold + 4);
+  $("prog").textContent = "Practice 1 of 2"; await loadTrial("practice", 0, "low", 1, makeItem(pg, true), "easy", true);
+  $("prog").textContent = "Practice 2 of 2"; await loadTrial("practice", 0, "high", 2, makeItem(pg, false), "easy", true);
+  const order = S.order_group === "low_first" ? ["low", "high"] : ["high", "low"];
+  for (let p = 0; p < 2; p++){
+    const load = order[p], nL = load === "high" ? CONFIG.HIGH_N : CONFIG.LOW_N;
+    $("prog").textContent = "";
+    show(`<h1>Set ${p + 1} of 2</h1><p>In this set you will remember <b>${nL} letters</b> on each trial. There is no feedback from here on.</p><div class="actions"><button class="btn" id="go" type="button">Start</button></div>`, true);
+    await next("Start");
+    const items = mainItems();
+    for (let i = 0; i < items.length; i++){
+      $("prog").textContent = `Set ${p + 1} of 2: ${i + 1} of ${items.length}`;
+      await loadTrial("main", p + 1, load, i + 1, items[i].it, items[i].type, false);
+    }
+    $("prog").textContent = "";
+    await effort(p + 1, load);
+  }
+  S.finished_at = new Date().toISOString();
+  show(`<p class="center">Saving…</p>`);
+  const status = await sendPipe();
+  show(`<h1>Done, thank you</h1>
+    <p>${{saved: '<span class="ok">Your answers were saved.</span>', off: "Test mode: nothing was sent.", failed: '<span class="no">Your answers could not be sent.</span> Please download the file below.'}[status]}</p>
+    ${summaryHTML()}
+    <div class="actions"><button class="btn ghost" id="dl" type="button">Download my data (CSV)</button></div>`, true);
+  $("dl").onclick = downloadCSV;
+}
+window.__sum = {S, CONFIG, toCSV, makeItem};
+run();
+</script>
+</body>
+</html>
