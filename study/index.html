@@ -161,7 +161,9 @@ if (TRACE){
   CONFIG.LOOK_MIN_MS = 150;               // shorter looks (the pointer passing over a box) are kept in the sequence but not counted
   CONFIG.ITEM_SEED = 20261203;            // a separate fixed item set for this version
   if (!DEBUG) Object.assign(CONFIG, {TRIALS_PER_BLOCK: 28, CHECK_TRIALS_PER_BLOCK: 4, CONFLICT_PROPORTION: 12/28});   // 12 conflict, 16 agree, 4 check
-  if (!DEBUG && Q.get("short") === "1") Object.assign(CONFIG, {TRIALS_PER_BLOCK: 9, CHECK_TRIALS_PER_BLOCK: 1, CONFLICT_PROPORTION: 5/9, PRACTICE_TRIALS: 3});   // diagnostic run: 5 conflict, 4 agree, 1 check per part; saves normally
+  if (!DEBUG && Q.get("short") === "1") Object.assign(CONFIG, {TRIALS_PER_BLOCK: 10, CHECK_TRIALS_PER_BLOCK: 0, CONFLICT_PROPORTION: 0.2, PRACTICE_TRIALS: 4, DEADLINE_S: 6, CUE_VALID: true});
+  // Diagnostic run, saves normally. The "most commonly purchased" tag is on the best value in 8 of 10 trials per part ("valid" items)
+  // and on a wrong option in 2 ("conflict" items), so following the tag is a rule of thumb that is usually right. 6 s limit.
 }
 CONFIG.SHOW_RATIO = Q.get("ratio") !== "off";
 { const L = Q.get("limit"); if (L === "none") CONFIG.DEADLINE_S = 0; else if (+L >= 3 && +L <= 60) CONFIG.DEADLINE_S = +L; }
@@ -228,7 +230,8 @@ function makeItemTrace(kind, rnd){
       const rest = [0,1,2,3].filter(i => i !== best); fam = rest[ri(0, 2)];
     } else {
       if (margin < 0.10 - 1e-9 || margin > 0.30 + 1e-9) continue;
-      if (kind === "agree"){ if (cheap !== best || hq === best) continue; fam = best; }
+      if (kind === "valid") fam = best;   // the tag is right; cheapest and highest quality fall where they fall
+      else if (kind === "agree"){ if (cheap !== best || hq === best) continue; fam = best; }
       else { if (cheap === best || hq === best || hq === cheap) continue; fam = [0,1,2,3].find(i => i !== best && i !== cheap && i !== hq); }
     }
     return {opts, best, cheap, fam, hq, conflict: kind === "conflict", kind};
@@ -237,7 +240,7 @@ function makeItemTrace(kind, rnd){
 function makeItemSet(n, seed, nCheck){
   const rnd = mulberry32(seed), nConf = Math.round(n * CONFIG.CONFLICT_PROPORTION), items = [], pre = (TRACE ? "T" : "") + (seed === CONFIG.ITEM_SEED ? "M" : "P");
   const makeItem = TRACE ? makeItemTrace : makeItemStd;
-  for (let i = 0; i < n; i++){ const it = makeItem(i < nConf ? "conflict" : "agree", rnd); it.id = pre + String(i+1).padStart(2,"0"); items.push(it); }
+  for (let i = 0; i < n; i++){ const it = makeItem(i < nConf ? "conflict" : CONFIG.CUE_VALID ? "valid" : "agree", rnd); it.id = pre + String(i+1).padStart(2,"0"); items.push(it); }
   for (let i = 0; i < (nCheck || 0); i++){ const it = makeItem("check", rnd); it.id = pre + "C" + (i+1); items.push(it); }   // made last, so the first n items never change
   const ids = catIds(); items.forEach((it, i) => { it.cat = ids[i % ids.length]; });   // each kind of item is spread across the session's categories
   return items;
@@ -555,7 +558,7 @@ async function main(){
     <div class="actions"><button class="btn" id="go">Start practice</button></div>`, true);
   await waitClick("go");
 
-  const nP = CONFIG.PRACTICE_TRIALS, pItems = makeItemSet(nP - 1, CONFIG.ITEM_SEED + 1, 1);   // one practice trial is a check item
+  const nP = CONFIG.PRACTICE_TRIALS, pItems = CONFIG.CUE_VALID ? makeItemSet(nP, CONFIG.ITEM_SEED + 1, 0) : makeItemSet(nP - 1, CONFIG.ITEM_SEED + 1, 1);   // one practice trial is a check item
   const pOrder = shuffle(pItems, mulberry32(7));
   for (let t = 0; t < nP; t++){
     $("prog").textContent = `Practice ${t+1} of ${nP}`;
