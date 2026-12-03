@@ -161,6 +161,7 @@ if (TRACE){
   CONFIG.LOOK_MIN_MS = 150;               // shorter looks (the pointer passing over a box) are kept in the sequence but not counted
   CONFIG.ITEM_SEED = 20261203;            // a separate fixed item set for this version
   if (!DEBUG) Object.assign(CONFIG, {TRIALS_PER_BLOCK: 28, CHECK_TRIALS_PER_BLOCK: 4, CONFLICT_PROPORTION: 12/28});   // 12 conflict, 16 agree, 4 check
+  if (!DEBUG && Q.get("short") === "1") Object.assign(CONFIG, {TRIALS_PER_BLOCK: 9, CHECK_TRIALS_PER_BLOCK: 1, CONFLICT_PROPORTION: 5/9, PRACTICE_TRIALS: 3});   // diagnostic run: 5 conflict, 4 agree, 1 check per part; saves normally
 }
 CONFIG.SHOW_RATIO = Q.get("ratio") !== "off";
 { const L = Q.get("limit"); if (L === "none") CONFIG.DEADLINE_S = 0; else if (+L >= 3 && +L <= 60) CONFIG.DEADLINE_S = +L; }
