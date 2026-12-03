@@ -65,6 +65,7 @@ table.sum{border-collapse:collapse;margin:10px auto;font-size:15px}table.sum th,
      The gaps are graded (1, 2, 4, 6, 9 and 14, mostly small and middle ones) and the same in both
      memory loads, so the data show at which gap glancing gives way to adding under each load.
      The gap does not adapt here, so accuracy can differ between the two memory loads.
+     Each trial ends with right-or-wrong feedback and a running score, so that adding up is worth doing when it is possible.
 
    ?debug=1 gives a short run that saves nothing. ?order=low or ?order=high fixes the part order.
    ========================================================================== */
@@ -80,7 +81,7 @@ const CONFIG = {
   MAIN_DEADLINE_S: 12,             // long enough to add if you choose to
   LOW_N: 2, HIGH_N: 6,
   LETTER_BASE_MS: 1000, LETTER_EACH_MS: 500,
-  FEEDBACK_MS: 700
+  FEEDBACK_MS: 700, SCORE_MS: 1300
 };
 const Q = new URLSearchParams(location.search);
 const DEBUG = Q.get("debug") === "1";
@@ -181,7 +182,11 @@ async function loadTrial(phase, part, load, n, it, gapType, feedback){
   let hits = 0; for (let i = 0; i < letters.length; i++) if (got[i] === letters[i]) hits++;
   record(phase, part, load, n, it, r, {gap_type: gapType, deadline_s: CONFIG.MAIN_DEADLINE_S, letters_n: nL, shown: letters, reported: got,
     mem_correct: got === letters ? 1 : 0, mem_hits: hits, mem_rt_ms: Math.round(performance.now() - t1)});
-  if (feedback){
+  if (feedback === "score"){   // main task: brief feedback and a running score, so that being accurate is worth the effort
+    const m = S.trials.filter(t => t.phase === "main" && t.part === part);
+    show(`<p class="center ${r.correct ? "ok" : "no"}" style="font-size:22px">${r.timed_out ? "Too slow" : r.correct ? "Correct" : "Not correct"}</p><p class="center">Letters: ${got === letters ? '<span class="ok">correct</span>' : '<span class="no">not correct</span>'}</p><p class="center muted">Score this set: ${m.filter(t => t.correct).length} of ${m.length}</p>`);
+    await sleep(CONFIG.SCORE_MS);
+  } else if (feedback){
     show(`<p class="center ${r.correct ? "ok" : "no"}" style="font-size:20px">${r.timed_out ? "Too slow" : r.correct ? "Correct" : "Not correct"}: the total was ${it.total}.</p><p class="center">Letters: ${got === letters ? '<span class="ok">correct</span>' : `<span class="no">not correct</span> (they were ${letters})`}</p><div class="actions"><button class="btn" id="go" type="button">Continue</button></div>`);
     await next();
   }
@@ -260,12 +265,12 @@ async function run(){
   for (let p = 0; p < 2; p++){
     const load = order[p], nL = load === "high" ? CONFIG.HIGH_N : CONFIG.LOW_N;
     $("prog").textContent = "";
-    show(`<h1>Set ${p + 1} of 2</h1><p>In this set you will remember <b>${nL} letters</b> on each trial. There is no feedback from here on.</p><div class="actions"><button class="btn" id="go" type="button">Start</button></div>`, true);
+    show(`<h1>Set ${p + 1} of 2</h1><p>In this set you will remember <b>${nL} letters</b> on each trial. After each trial you will see whether you were right, and your score for the set. Try to get as many right as you can.</p><div class="actions"><button class="btn" id="go" type="button">Start</button></div>`, true);
     await next("Start");
     const items = mainItems(p);
     for (let i = 0; i < items.length; i++){
       $("prog").textContent = `Set ${p + 1} of 2: ${i + 1} of ${items.length}`;
-      await loadTrial("main", p + 1, load, i + 1, items[i].it, items[i].type, false);
+      await loadTrial("main", p + 1, load, i + 1, items[i].it, items[i].type, "score");
     }
     $("prog").textContent = "";
     await effort(p + 1, load);
