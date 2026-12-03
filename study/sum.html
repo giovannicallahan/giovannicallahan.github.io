@@ -62,9 +62,9 @@ table.sum{border-collapse:collapse;margin:10px auto;font-size:15px}table.sum th,
      answers in a row and grows after each error, so it settles near the gap where a rushed
      answer is right about 79% of the time for this person (3-down / 1-up staircase).
    Part 2 (main task, longer time limit): 2 or 6 letters are held in memory during each trial.
-     Most trials use a gap above the person's own threshold (a glance usually works); some use
-     a gap of 1 or 2 (adding is needed). The gap does not adapt here, so accuracy can differ
-     between the two memory loads.
+     The gaps are graded (1, 2, 4, 6, 9 and 14, mostly small and middle ones) and the same in both
+     memory loads, so the data show at which gap glancing gives way to adding under each load.
+     The gap does not adapt here, so accuracy can differ between the two memory loads.
 
    ?debug=1 gives a short run that saves nothing. ?order=low or ?order=high fixes the part order.
    ========================================================================== */
@@ -75,16 +75,16 @@ const CONFIG = {
   CAL_TRIALS: 24,
   CAL_DEADLINE_S: 4,               // rushed: enough for a glance, not for adding eight digits
   CAL_START_GAP: 14, GAP_MIN: 1, GAP_MAX: 18,
-  MAIN_EASY: 6, MAIN_CLOSE: 4,     // per part
+  MAIN_GAPS: [1, 1, 2, 2, 4, 4, 6, 6, 9, 14],   // one round of part 2; each pair is one "yes" and one "no" item
+  MAIN_ROUNDS: 2,                  // rounds per set (20 trials)
   MAIN_DEADLINE_S: 12,             // long enough to add if you choose to
-  CLOSE_GAPS: [1, 2],
   LOW_N: 2, HIGH_N: 6,
   LETTER_BASE_MS: 1000, LETTER_EACH_MS: 500,
   FEEDBACK_MS: 700
 };
 const Q = new URLSearchParams(location.search);
 const DEBUG = Q.get("debug") === "1";
-if (DEBUG) Object.assign(CONFIG, {CAL_TRIALS: 10});   // demo: 10 calibration trials, then the usual 10 per set; nothing is saved
+if (DEBUG) Object.assign(CONFIG, {CAL_TRIALS: 10, MAIN_ROUNDS: 1});   // demo: 10 calibration trials, 10 per set; nothing is saved
 
 const $ = id => document.getElementById(id);
 const card = $("card");
@@ -186,11 +186,12 @@ async function loadTrial(phase, part, load, n, it, gapType, feedback){
     await next();
   }
 }
-function mainItems(){
-  const easyGap = Math.min(CONFIG.GAP_MAX, Math.max(S.threshold + 3, Math.round(S.threshold * 1.5)));
-  const items = [];
-  for (let i = 0; i < CONFIG.MAIN_EASY; i++) items.push({it: makeItem(easyGap, i % 2 === 0), type: "easy"});
-  for (let i = 0; i < CONFIG.MAIN_CLOSE; i++) items.push({it: makeItem(CONFIG.CLOSE_GAPS[i % CONFIG.CLOSE_GAPS.length], i % 4 < 2 ? i % 2 === 0 : i % 2 === 1), type: "close"});
+function mainItems(setIndex){
+  const items = [], seen = {};
+  for (let r = 0; r < CONFIG.MAIN_ROUNDS; r++) CONFIG.MAIN_GAPS.forEach(g => {
+    const k = seen[g] = (seen[g] || 0) + 1;                       // alternate yes and no within each gap; flip the start in the second set
+    items.push({it: makeItem(g, (k + setIndex + (g > 8 ? g : 0)) % 2 === 0), type: g <= 2 ? "small" : g <= 6 ? "middle" : "large"});
+  });
   return shuffle(items);
 }
 async function effort(part, load){
@@ -229,20 +230,17 @@ async function sendPipe(){
   return "failed";
 }
 function summaryHTML(){
-  const m = S.trials.filter(t => t.phase === "main"), cell = (load, type) => {
-    const x = m.filter(t => t.load === load && t.gap_type === type); if (!x.length) return "<td>-</td><td>-</td>";
-    return `<td>${x.filter(t => t.correct).length} of ${x.length}</td><td>${(x.reduce((a, t) => a + t.rt_ms, 0) / x.length / 1000).toFixed(1)} s</td>`;
-  };
+  const m = S.trials.filter(t => t.phase === "main"), gaps = [...new Set(CONFIG.MAIN_GAPS)];
+  const cell = (load, g) => { const x = m.filter(t => t.load === load && t.gap === g); return x.length ? `<td>${x.filter(t => t.correct).length} of ${x.length}</td><td>${(x.reduce((a, t) => a + t.rt_ms, 0) / x.length / 1000).toFixed(1)} s</td>` : "<td>-</td><td>-</td>"; };
   const mem = load => { const x = m.filter(t => t.load === load); return `${x.filter(t => t.mem_correct).length} of ${x.length}`; };
-  return `<table class="sum"><tr><th></th><th>Correct</th><th>Time</th></tr>
-    <tr><td>2 letters, large gap</td>${cell("low","easy")}</tr><tr><td>2 letters, small gap</td>${cell("low","close")}</tr>
-    <tr><td>6 letters, large gap</td>${cell("high","easy")}</tr><tr><td>6 letters, small gap</td>${cell("high","close")}</tr></table>
-    <p class="center muted">Letters recalled: ${mem("low")} with 2 letters, ${mem("high")} with 6 letters. Your calibrated gap was ${S.threshold}.</p>`;
+  return `<table class="sum"><tr><th>Gap</th><th>2 letters</th><th>Time</th><th>6 letters</th><th>Time</th></tr>
+    ${gaps.map(g => `<tr><td>${g}</td>${cell("low", g)}${cell("high", g)}</tr>`).join("")}</table>
+    <p class="center muted">Letters recalled: ${mem("low")} with 2 letters, ${mem("high")} with 6 letters. Part 1 settled at a gap of ${S.threshold}.</p>`;
 }
 
 /* ---- Session ---- */
 async function run(){
-  const perPart = CONFIG.MAIN_EASY + CONFIG.MAIN_CLOSE;
+  const perPart = CONFIG.MAIN_GAPS.length * CONFIG.MAIN_ROUNDS;
   show(`<h1>More or less</h1>
     <div class="note">Lab prototype for testing. ${DEBUG ? "Test mode: nothing is saved." : "Your answers are saved without your name."}</div>
     <p>On each trial you will see <b>eight digits</b> and a question such as <b>"Is the total more than 41?"</b> Answer <b>Yes</b> or <b>No</b> (or press <b>J</b> for yes, <b>F</b> for no).</p>
@@ -255,7 +253,7 @@ async function run(){
   show(`<h1>Part 2</h1><p>Now each trial starts with letters to remember. Hold them in mind, answer the question, then type the letters in order.</p>
     <p>You have up to ${CONFIG.MAIN_DEADLINE_S} seconds for each question. First, two practice trials.</p><div class="actions"><button class="btn" id="go" type="button">Start practice</button></div>`, true);
   await next("Start practice");
-  const pg = Math.min(CONFIG.GAP_MAX, S.threshold + 4);
+  const pg = 14;
   $("prog").textContent = "Practice 1 of 2"; await loadTrial("practice", 0, "low", 1, makeItem(pg, true), "easy", true);
   $("prog").textContent = "Practice 2 of 2"; await loadTrial("practice", 0, "high", 2, makeItem(pg, false), "easy", true);
   const order = S.order_group === "low_first" ? ["low", "high"] : ["high", "low"];
@@ -264,7 +262,7 @@ async function run(){
     $("prog").textContent = "";
     show(`<h1>Set ${p + 1} of 2</h1><p>In this set you will remember <b>${nL} letters</b> on each trial. There is no feedback from here on.</p><div class="actions"><button class="btn" id="go" type="button">Start</button></div>`, true);
     await next("Start");
-    const items = mainItems();
+    const items = mainItems(p);
     for (let i = 0; i < items.length; i++){
       $("prog").textContent = `Set ${p + 1} of 2: ${i + 1} of ${items.length}`;
       await loadTrial("main", p + 1, load, i + 1, items[i].it, items[i].type, false);
