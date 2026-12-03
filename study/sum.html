@@ -84,7 +84,7 @@ const CONFIG = {
 };
 const Q = new URLSearchParams(location.search);
 const DEBUG = Q.get("debug") === "1";
-if (DEBUG) Object.assign(CONFIG, {CAL_TRIALS: 8, MAIN_EASY: 2, MAIN_CLOSE: 2});
+if (DEBUG) Object.assign(CONFIG, {CAL_TRIALS: 10});   // demo: 10 calibration trials, then the usual 10 per set; nothing is saved
 
 const $ = id => document.getElementById(id);
 const card = $("card");
