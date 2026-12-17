@@ -144,6 +144,10 @@ if(typeof window==='undefined'||typeof document==='undefined')return;
 /* ---------- Page ---------- */
 var COLORS={amber:0xffbf5e,cyan:0x8cddd4,violet:0xb69cff,warn:0xff9466,lime:0xd4f36a},INK=0xedf0dd,TAU=Math.PI*2;
 function colorName(c){return Object.prototype.hasOwnProperty.call(COLORS,c)?c:'cyan'}
+/* Each realm has a colour of its own, the same as on its page (feel.css, html[data-node]); a realm not listed here keeps its registry colour. */
+var REALM_HEX={found:'#ffbd55',alg:'#5fd9ff',calc:'#bda0ff',stat:'#ff93bd',logic:'#ffe066',disc:'#ff9c6b',diff:'#66e8a6',num:'#8fb6ff',anal:'#57e6d2',topo:'#f29bf2',phys:'#ff8f86'};
+function realmHex(r){return Object.prototype.hasOwnProperty.call(REALM_HEX,r.node)?REALM_HEX[r.node]:''}
+function realmCss(r){return realmHex(r)||'var(--'+colorName(r.color)+')'}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function bar(solved,total){var b=el('div','vg-bar'),s=el('span');b.setAttribute('aria-hidden','true');s.style.width=(total>0?Math.round(100*solved/total):0)+'%';b.appendChild(s);return b}
 
@@ -186,7 +190,7 @@ function buildModels(){S.models={};S.realms.forEach(function(r){S.models[r.node]
 /* ---------- Cards ---------- */
 function makeCard(r){
   var ready=isReady(r),li=el('li','vgh-cell'),c=el(ready?'button':'div','vgh-card'+(ready?'':' is-soon'));
-  c.style.setProperty('--realm','var(--'+colorName(r.color)+')');
+  c.style.setProperty('--realm',realmCss(r));
   if(ready){c.type='button';c.setAttribute('aria-haspopup','dialog');c.addEventListener('click',function(){openPanel(r.node)})}
   var icon=el('span','vgh-icon');icon.setAttribute('aria-hidden','true');icon.appendChild(glyph(r.node));c.appendChild(icon);
   c.appendChild(el('span','vgh-name',r.name));
@@ -230,14 +234,26 @@ function nextLesson(catalog,target,slice,resume){
   }
   return available[0]||null;
 }
+/* The running combo (collection/core.js keeps it in the save), 0 when there is none. */
+function comboNow(meta){var c=meta&&meta.combo;return c&&Number.isInteger(c.n)&&c.n>0?c.n:0}
+/* The deck around the next mission: the realm's colour and shape, how far the player is, and the combo. */
+function updateDeck(t,meta){
+  var node=S.realms.filter(function(r){return r.node===t.node})[0],part=null,n=comboNow(meta);
+  (S.models[t.node]?S.models[t.node].parts:[]).forEach(function(p){if(p.id===t.id)part=p});
+  S.path.style.setProperty('--realm',realmCss(node));
+  if(S.deckNode!==t.node){S.deckNode=t.node;S.deckArt.textContent='';S.deckArt.appendChild(glyph(t.node))}
+  var key=t.id+'|'+t.solved;
+  if(S.deckKey!==key){S.deckKey=key;S.deckBar.textContent='';if(part&&t.solved)S.deckBar.appendChild(bar(part.solved,part.total))}
+  S.deckCombo.hidden=n<2;S.deckCombo.textContent=n<2?'':'×'+n+' combo';
+}
 function updateHero(){
   var meta={};
   try{if(typeof S.save.meta==='function')meta=S.save.meta()||{}}catch(e){/* read-only fallback */}
   var t=continueTarget(S.realms,getSlice,meta.resume),first=t&&t.id==='found'&&!t.solved;
   S.xp.textContent=String(totalXp());
-  S.cta.hidden=S.campaign.hidden=S.kicker.hidden=S.ctaNote.hidden=!t;
+  S.cta.hidden=S.campaign.hidden=S.kicker.hidden=S.ctaNote.hidden=!t;S.deckArt.hidden=!t;if(!t)S.deckCombo.hidden=true;
   if(!t){S.title.textContent='Welcome to MathCosmos';S.lead.textContent='Learn maths by building an outpost.';return}
-  S.hero.classList.toggle('is-lit',!!t.solved);
+  updateDeck(t,meta);
   S.kicker.textContent=first?(t.inProgress?'Foundations · In progress':'Foundations · Place value'):'Kepler outpost';
   S.title.textContent=first?'Power the supply crane':t.inProgress?'Mission in progress':t.finished?'Outpost complete':'Your next mission';
   S.lead.textContent=first?'The first shipment has landed. Help Mira count the rivets and get the crane moving.':
@@ -253,7 +269,7 @@ function updateHero(){
     if(t.id==='found'&&next[0]==='q03')S.lead.textContent='Stack the shelves and work out how much water the depot can hold.';
     if(t.id==='found'&&next[0]==='q04')S.lead.textContent='Fill boxes for cold storage. What will be left on the belt?';
   }
-  S.cta.textContent=t.label;S.cta.href=t.href;
+  S.cta.textContent='Play';S.cta.setAttribute('aria-label','Play. '+t.label);S.cta.href=t.href;
   S.campaign.href=enterHref(t.id);
   S.campaign.setAttribute('aria-label','View campaign for '+t.name);
   S.ctaNote.textContent=t.kind==='start'?'No maths experience needed.':t.solved?solvedText(t.solved)+' in '+t.name:'';
@@ -269,7 +285,7 @@ function updateHero(){
 /* Same content and wording as renderRealm in shell.js. */
 function renderPanel(){
   var m=S.models[S.open],r=S.cards[S.open].node,host=S.sheet;host.textContent='';
-  host.style.setProperty('--realm','var(--'+colorName(r.color)+')');
+  host.style.setProperty('--realm',realmCss(r));
   var head=el('div','vgh-sheet-head'),ic=el('span','vgh-sheet-icon');ic.appendChild(glyph(r.node));head.appendChild(ic);
   head.appendChild(el('span','vg-eyebrow',m.tag));
   var x=el('button','vg-close','×');x.type='button';x.setAttribute('aria-label','Close');x.addEventListener('click',closePanel);head.appendChild(x);
@@ -333,13 +349,15 @@ function buildIcons(T){
   function lineMat(c,o){return new T.LineBasicMaterial({color:c,transparent:true,opacity:o==null?0.95:o})}
   /* Point sizes are in screen pixels: three sizes attenuated points by the canvas height, not the viewport height. */
   function ptsMat(c,px){return new T.PointsMaterial({color:c,size:px*pr,sizeAttenuation:false,transparent:true,opacity:0.95})}
-  function wire(g,c){var w=new T.LineSegments(new T.WireframeGeometry(g),lineMat(c));g.dispose();return w}
+  /* Edges with faint see-through faces behind them, so a shape reads as glass when it is drawn large. */
+  function wire(g,c){var w=new T.LineSegments(new T.WireframeGeometry(g),lineMat(c));
+    w.add(new T.Mesh(g,new T.MeshBasicMaterial({color:c,transparent:true,opacity:0.13,side:T.DoubleSide,depthWrite:false})));return w}
   function geomFrom(arr){var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(arr,3));return g}
   function rand(seed){return function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}}
   /* The same shapes as the star map in shell.js. */
   var SHAPES={
    found:function(c){return wire(new T.IcosahedronGeometry(1.25,0),c)},
-   alg:function(c){var m=wire(new T.BoxGeometry(1.7,1.7,1.7,2,2,2),c);m.geometry.applyMatrix4(new T.Matrix4().set(1,0.45,0,0, 0,1,0.3,0, 0,0,1,0, 0,0,0,1));return m},
+   alg:function(c){var m=wire(new T.BoxGeometry(1.7,1.7,1.7,2,2,2),c);var lean=new T.Matrix4().set(1,0.45,0,0, 0,1,0.3,0, 0,0,1,0, 0,0,0,1);m.geometry.applyMatrix4(lean);m.children[0].geometry.applyMatrix4(lean);return m},
    calc:function(c){var g=new T.PlaneGeometry(2.8,2.8,12,12),p=g.attributes.position;for(var i=0;i<p.count;i++){p.setZ(i,0.55*Math.sin(p.getX(i)*2)*Math.cos(p.getY(i)*2))}
      var m=wire(g,c);m.rotation.x=-1.1;var h=new T.Group();h.add(m);return h},
    stat:function(c){var R=rand(5),arr=[];for(var i=0;i<520;i++){var x=(R()+R()+R()-1.5)*1.3,z=(R()+R()+R()-1.5)*1.3;
@@ -362,7 +380,7 @@ function buildIcons(T){
   var box=new T.Box3(),sphere=new T.Sphere(),v=new T.Vector3();
   S.realms.forEach(function(r,i){
     var card=S.cards[r.node];if(!card)return;
-    var col=COLORS[colorName(r.color)],shape;
+    var hex=realmHex(r),col=hex?parseInt(hex.slice(1),16):COLORS[colorName(r.color)],shape;
     try{shape=(Object.prototype.hasOwnProperty.call(SHAPES,r.node)?SHAPES[r.node]:defaultShape)(col)}catch(e){shape=defaultShape(col)}
     /* Every shape is centred and scaled to the same radius so it fills its square. */
     box.setFromObject(shape).getBoundingSphere(sphere);
@@ -373,7 +391,7 @@ function buildIcons(T){
     });
     var k=1.6/(far||sphere.radius||1),fit=new T.Group(),holder=new T.Group(),scene=new T.Scene();
     shape.position.sub(sphere.center);fit.scale.setScalar(k);fit.add(shape);holder.add(fit);scene.add(holder);
-    S.icons.push({el:card.icon,more:card.more||null,scene:scene,holder:holder,spin:0.6+i*0.9});
+    S.icons.push({node:r.node,el:card.icon,more:card.more||null,scene:scene,holder:holder,spin:0.6+i*0.9});
   });
 }
 function setupGL(){
@@ -402,7 +420,10 @@ function draw(dt){
     /* Inside the closed drop-down: not drawn. The open flag is asked directly, because a browser may keep
        the boxes of a closed drop-down's content (content-visibility) and then the rectangle is not empty. */
     if(ic.more&&!ic.more.open)return;
-    var b=ic.el.getBoundingClientRect();
+    /* The deck shows the current realm's shape a second time, large. */
+    var turned=false;
+    (S.deckArt&&ic.node===S.deckNode?[S.deckArt,ic.el]:[ic.el]).forEach(function(host){
+    var b=host.getBoundingClientRect();
     /* Off screen: not drawn. */
     if(!b.width||!b.height||b.bottom<=cr.top||b.top>=cr.bottom||b.right<=cr.left||b.left>=cr.right)return;
     /* A phone may show only the mission and activities. Avoid even allocating or clearing a full-screen
@@ -412,11 +433,11 @@ function draw(dt){
       if(w!==S.w||h!==S.h){S.w=w;S.h=h;r.setPixelRatio(S.pr);r.setSize(w,h,false)}
       r.setScissorTest(false);r.clear();r.setScissorTest(true);
     }
-    if(!S.reduced)ic.spin+=dt*0.45;
-    ic.holder.rotation.set(0.38+0.12*Math.sin(ic.spin*0.6),ic.spin,0);
+    if(!turned){turned=true;if(!S.reduced)ic.spin+=dt*0.45;ic.holder.rotation.set(0.38+0.12*Math.sin(ic.spin*0.6),ic.spin,0)}
     var x=b.left-cr.left,y=cr.bottom-b.bottom;
     r.setViewport(x,y,b.width,b.height);r.setScissor(x,y,b.width,b.height);
     r.render(ic.scene,S.camera);
+    });
   });
   /* Hide the previous frame when the last icon scrolls away. */
   if(S.drawn!==visible){S.drawn=visible;S.root.classList.toggle('vgh-3d',visible)}
@@ -453,18 +474,18 @@ function mount(container,opts){
     save:opts.save||root.VGSave||{},THREE:'three' in opts?opts.three:root.THREE,onEnter:opts.onEnter,
     reduced:opts.reducedMotion!=null?!!opts.reducedMotion:!!(mq&&mq.matches),
     off:[],cards:{},models:{},icons:[],open:null,lastCard:null,renderer:null,canvas:null,camera:null,
-    raf:0,last:0,lost:false,drawn:false,w:0,h:0,pr:1};
+    deckNode:'',deckKey:'',raf:0,last:0,lost:false,drawn:false,w:0,h:0,pr:1};
   var actions=(Array.isArray(opts.actions)?opts.actions:[]).filter(function(a){return a&&a.label}),
       split=splitRealms(S.realms);
 
   var rootEl=el('div','vgh'),scroll=el('div','vgh-scroll'),page=el('div','vgh-page');
   S.root=rootEl;S.scroll=scroll;
 
-  var top=el('header','vgh-top'),brand=el('div','vg-brand'),mark=el('span','vg-mark','◇');
-  mark.setAttribute('aria-hidden','true');mark.appendChild(el('i',null,'✳'));brand.appendChild(mark);brand.appendChild(el('strong',null,'MATHCOSMOS'));
+  var top=el('header','vgh-top'),brand=el('div','vg-brand'),mark=el('span','vg-mark'),logo=el('img');
+  mark.setAttribute('aria-hidden','true');logo.setAttribute('src','icons/logo.svg');logo.setAttribute('alt','');mark.appendChild(logo);brand.appendChild(mark);brand.appendChild(el('strong',null,'MATHCOSMOS'));
   var tools=el('div','vgh-tools'),xp=el('span','vg-xp'),star=el('i',null,'✦');star.setAttribute('aria-hidden','true');
   S.xp=el('b',null,'0');xp.appendChild(star);xp.appendChild(document.createTextNode(' '));xp.appendChild(S.xp);xp.appendChild(document.createTextNode(' XP'));
-  brand.appendChild(el('span','vgh-version','4.1'));brand.appendChild(xp);
+  brand.appendChild(el('span','vgh-version','4.2'));brand.appendChild(xp);
   actions.forEach(function(a){if(a.place==='top')tools.appendChild(actionButton(a))});
   top.appendChild(brand);top.appendChild(tools);page.appendChild(top);
 
@@ -475,14 +496,14 @@ function mount(container,opts){
   S.lead=el('p','vgh-lead');S.cta=go(el('a','vg-primary vgh-cta'));S.ctaNote=el('p','vgh-cta-note');
   S.campaign=go(el('a','vgh-campaign','View campaign'));
   links.appendChild(S.cta);links.appendChild(S.campaign);
-  brief.appendChild(S.kicker);brief.appendChild(S.title);brief.appendChild(S.lead);
-  brief.appendChild(links);brief.appendChild(S.ctaNote);S.hero.appendChild(brief);
-  if(root.VGRivet&&root.VGRivet.scene){
-    var depot=el('div','vgh-depot');depot.setAttribute('aria-hidden','true');
-    depot.innerHTML=root.VGRivet.scene;S.hero.appendChild(depot);
-  }
+  /* The deck: the next mission, its realm's shape drawn large, and one Play button. */
+  S.deckArt=el('span','vgh-icon vgh-deck-art');S.deckArt.setAttribute('aria-hidden','true');
+  S.deckBar=el('span','vgh-barhost');S.deckCombo=el('span','vgh-deck-combo','');S.deckCombo.hidden=true;
+  var deckLine=el('div','vgh-deck-line');deckLine.appendChild(S.ctaNote);deckLine.appendChild(S.deckCombo);
+  [S.kicker,S.title,S.lead,S.deckBar,deckLine,links].forEach(function(n){brief.appendChild(n)});
+  S.hero.appendChild(S.deckArt);S.hero.appendChild(brief);
   var extras={catalog:root.VG_CATALOG,realms:S.realms,save:S.save,onEnter:S.onEnter};
-  var path=el('div','vgh-path');path.appendChild(S.hero);main.appendChild(path);
+  var path=S.path=el('div','vgh-path');path.appendChild(S.hero);main.appendChild(path);
   if(root.VG_CATALOG&&root.VG_CATALOG.found&&root.VGRivet){
     var stations=el('nav','vgh-stations');
     stations.setAttribute('aria-label','Supply Depot free play');
@@ -514,10 +535,11 @@ function mount(container,opts){
   }
 
   /* One slot for the daily review card (daily.js draws it and keeps it up to date; absent, the slot stays empty). */
-  S.daily=el('div','vgh-daily');main.appendChild(S.daily);
+  var tiles=el('div','vgh-tiles');main.appendChild(tiles);
+  S.daily=el('div','vgh-daily');tiles.appendChild(S.daily);
   if(root.VGDaily&&typeof root.VGDaily.mount==='function'){try{root.VGDaily.mount(S.daily,{scope:'home',heading:'h2'})}catch(e){}}
   /* The five-minute run (run.js) sits under it, the same way. */
-  S.run=el('div','vgh-run');main.appendChild(S.run);
+  S.run=el('div','vgh-run');tiles.appendChild(S.run);
   if(root.VGRun&&typeof root.VGRun.mount==='function'){try{root.VGRun.mount(S.run,{heading:'h2'})}catch(e){}}
 
   var pick=el('section','vgh-pick'),h2=el('h2',null,'Choose a realm');h2.id='vgh-pick-title';pick.setAttribute('aria-labelledby','vgh-pick-title');

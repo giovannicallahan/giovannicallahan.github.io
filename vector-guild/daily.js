@@ -237,11 +237,14 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function button(cls, text, onClick) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', onClick); return b; }
   function solvedInScope() { return scopeSlices(M.scope).reduce(function (n, pair) { return n + solvedIds(pair[1]).length; }, 0); }
-  function streakText(st) { return 'Day streak: ' + st.streak + (st.best > st.streak ? ' · best ' + st.best : ''); }
-  function frame(st) {
+  /* It counts days with a finished daily review, so it says so, and it is not shown before there is one (2.12). */
+  function streakText(st) { return !st.streak && !st.best ? '' : 'Review streak: ' + st.streak + (st.best > st.streak ? ' · best ' + st.best : ''); }
+  function frame(st, idle) {
+    /* On the home page the resting card is a small tile (home.css); while it is being played it takes the whole row. */
+    if (M.host.setAttribute) M.host.setAttribute('data-idle', idle ? 'yes' : 'no');
     var card = el('section', 'vgd'), head = el('div', 'vgd-head'), h = el(M.heading, 'vgd-title', 'Daily review');
     h.id = 'vgd-title'; card.setAttribute('aria-labelledby', 'vgd-title'); card.setAttribute('data-state', st.state);
-    head.appendChild(h); head.appendChild(el('span', 'vgd-streak', streakText(st)));
+    head.appendChild(h); if (streakText(st)) head.appendChild(el('span', 'vgd-streak', streakText(st)));
     card.appendChild(head);
     if (M.scope === 'home') card.appendChild(weekRow());
     var body = el('div', 'vgd-body'); card.appendChild(body);
@@ -270,7 +273,8 @@
     M.session = null;
     if (!store() || !root.VGCollection || typeof root.VGCollection.onDailyDone !== 'function') { M.host.textContent = ''; M.host.hidden = true; return; }
     M.host.hidden = false;
-    var R = rules(), st = status(dailyNow(), today(), solvedInScope()), body = frame(st);
+    var R = rules(), st = status(dailyNow(), today(), solvedInScope()), body = frame(st, true);
+    if (M.scope === 'home') body.appendChild(el('p', 'vgd-tile-line', st.state === 'done' ? 'Done for today' : st.state === 'ready' ? R.problems + ' problems · +' + R.dust + ' stardust' : ''));
     if (st.state === 'done') {
       body.appendChild(el('p', 'vgd-text', 'Done for today. Come back tomorrow for three new problems.'));
       if (st.next) body.appendChild(el('p', 'vgd-note', milestoneLine(st)));
@@ -285,7 +289,7 @@
       else if (st.resting) body.appendChild(el('p', 'vgd-note', 'Yesterday was a rest day, and your streak of ' + plural(st.streak, 'day', 'days') + ' is still here. Finish today’s review to keep it going. One rest day a week is fine.'));
       else if (st.next) body.appendChild(el('p', 'vgd-note', st.streak ? 'Keep the streak going: ' + milestoneLine(st) : 'Do it several days in a row for bonus stardust at 3, 7, 14 and 30 days.'));
       var row = el('div', 'vgd-actions');
-      row.appendChild(button('vgd-btn vgd-primary', st.progress ? 'Continue: ' + st.progress + ' of ' + R.problems + ' done' : 'Start today’s review', start));
+      row.appendChild(button('vgd-btn vgd-primary', st.progress ? 'Continue: ' + st.progress + ' of ' + R.problems + ' done' : M.scope === 'home' ? 'Start review' : 'Start today’s review', start));
       body.appendChild(row);
     }
   }
@@ -338,6 +342,7 @@
       var ok = lib.check(v, raw), last = s.i === s.items.length - 1;
       check.disabled = true; check.hidden = true; input.readOnly = true; out.setAttribute('data-ok', ok ? 'yes' : 'no');
       var after;
+      if (root.VGFeel) root.VGFeel[!ok ? 'miss' : s.misses ? 'hold' : 'hit'](ok ? row : input);
       if (ok) {
         out.textContent = 'Correct. ' + (v.formula || '');
         after = button('vgd-btn vgd-primary', last ? 'Finish' : 'Next problem', function () { advance(true); });
@@ -351,6 +356,7 @@
       }
       row.appendChild(after); try { after.focus({preventScroll:true}); } catch (e) { /* ignore */ }
     });
+    check.classList && check.classList.add('feel-check');
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !check.disabled) { e.preventDefault(); check.click(); } });
     row.appendChild(check); body.appendChild(row); body.appendChild(out);
     body.appendChild(el('p', 'vgd-hint', 'Decimals or fractions are accepted, for example 1.5 or 7/6.'));
@@ -375,7 +381,7 @@
     if (paid.length) {
       var dust = paid.reduce(function (t, e) { return t + e.dust; }, 0), lines = paid.filter(function (e) { return e.type === 'streak'; }).map(function (e) { return e.dust + ' for your ' + e.days + '-day streak'; });
       var done = el('p', 'vgd-text', 'All three done. +' + dust + ' stardust' + (lines.length ? ': ' + rules().dust + ' for today, ' + lines.join(', ') + '.' : '.')); done.tabIndex = -1; body.appendChild(done);
-      body.appendChild(el('p', 'vgd-note', 'Day streak: ' + st.streak + '. ' + (st.next ? milestoneLine(st) + ' ' : '') + 'Come back tomorrow for three new problems.'));
+      body.appendChild(el('p', 'vgd-note', 'Review streak: ' + st.streak + '. ' + (st.next ? milestoneLine(st) + ' ' : '') + 'Come back tomorrow for three new problems.'));
       try { done.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
       var UI = root.VGCollectionUI; try { if (UI && typeof UI.toast === 'function') UI.toast(rewardLine(events)); } catch (e) { /* ignore */ }
     } else if (st.state === 'done') {

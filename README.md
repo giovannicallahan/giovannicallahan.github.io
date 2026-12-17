@@ -57,7 +57,7 @@ and asks search engines not to index it.
 
 ## MathCosmos, formerly Vector Guild (`/vector-guild/`)
 
-A copy of the web files from the MathCosmos Android project (version 4.1.0, nineteen realms and
+A copy of the web files from the MathCosmos Android project (version 4.2.0, nineteen realms and
 3,152 missions). The folder keeps its original name so existing links still work. Each concept includes a quick method and a worked example. Try [square roots](https://giovannicallahan.github.io/vector-guild/realm.html?realm=found&method=q31) or [percentages](https://giovannicallahan.github.io/vector-guild/realm.html?realm=found&method=q11) without starting a mission. The [rivet challenge](https://giovannicallahan.github.io/vector-guild/realm.html?realm=found&lab=rivets) runs in the Foundations Visual lab.
 To update it after a release:
 

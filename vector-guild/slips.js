@@ -16,7 +16,9 @@
      sign      the right size with the opposite sign
      off1      one too many or one too few (whole numbers only)
      flip      a fraction turned upside down
-     scale10 / scale100   ten or a hundred times too big or too small
+     scale10 / scale100   ten or a hundred times too big or too small. The sentence fits the numbers: whole numbers are
+                          about what a digit stands for, decimals about the decimal point, and percentages are only
+                          mentioned when the question has one
      double / half
      round     rounded too early, or to the wrong number of places */
 (function (root) {
@@ -26,17 +28,15 @@
     swap: 'Check which box each answer goes in.',
     box: 'Check which box this number belongs in.',
     sign: 'Check the sign: plus or minus.',
-    off1: 'Check the count: go through it again, one by one.',
+    off1: 'Check each step of the working, and anything you counted, once more.',
     flip: 'Check which way up the fraction goes.',
-    scale10big: 'Check where the decimal point sits.',
-    scale10small: 'Check where the decimal point sits.',
-    scale100big: 'Check where the decimal point sits and which units the question uses.',
-    scale100small: 'Check where the decimal point sits and which units the question uses.',
+    place: 'Check what each digit stands for: ones, tens, hundreds or more.',
+    point: 'Check where the decimal point sits.',
+    percent: 'Check where the decimal point sits, and how the percentage was written.',
     double: 'Check whether a step was counted twice or only half done.',
     half: 'Check whether a step was counted twice or only half done.',
     round: 'Check the rounding: keep every digit until the last step, then round as the question asks.'
   };
-  const KIND = { scale10big: 'scale10', scale10small: 'scale10', scale100big: 'scale100', scale100small: 'scale100' };
   const num = x => typeof x === 'number' && Number.isFinite(x);
   const whole = x => num(x) && Math.abs(x - Math.round(x)) < 1e-9;
 
@@ -50,7 +50,7 @@
     if (is(-t)) return 'sign';
     if (whole(t) && whole(x) && Math.abs(x - t) === 1) return 'off1';
     if (t !== 0 && Math.abs(Math.abs(t) - 1) > tol && is(1 / t)) return 'flip';
-    for (const [k, big, small] of [[100, 'scale100big', 'scale100small'], [10, 'scale10big', 'scale10small'], [2, 'double', 'half']]) {
+    for (const [k, big, small] of [[100, 'scale100', 'scale100'], [10, 'scale10', 'scale10'], [2, 'double', 'half']]) {
       if (is(t * k)) return big;
       if (is(t / k)) return small;
     }
@@ -137,6 +137,15 @@
     return FOUND[id]?.[i] || '';
   }
 
+  /* The sentence for a slip. A size slip is worded by what is on the page, so a first lesson on whole numbers is never
+     told to look at a decimal point or a percentage. */
+  function textFor(kind, x, t, mission) {
+    if (kind !== 'scale10' && kind !== 'scale100') return TEXT[kind];
+    const question = typeof mission === 'string' ? mission : [mission?.prompt].concat(mission?.labels || []).join(' ');
+    if (kind === 'scale100' && /%|\bper ?cent/i.test(question)) return TEXT.percent;
+    return whole(x) && whole(t) ? TEXT.place : TEXT.point;
+  }
+
   function check(typed, wanted, tolerance, mission, realmId) {
     const tol = num(tolerance) && tolerance >= 0 ? tolerance : 0.01;
     const xs = Array.from(typed || [], Number), ts = Array.from(wanted || [], Number);
@@ -153,7 +162,7 @@
       if (tip) return { ok: false, kind: 'concept', text: tip };
       if (ts.some((u, j) => j !== i && near(x, u) && !near(u, t))) return { ok: false, kind: 'box', text: TEXT.box };
       const k = alone(x, t, tol);
-      return k ? { ok: false, kind: KIND[k] || k, text: TEXT[k] } : { ok: false, kind: 'general', text: GENERAL };
+      return k ? { ok: false, kind: k, text: textFor(k, x, t, mission) } : { ok: false, kind: 'general', text: GENERAL };
     });
   }
 
