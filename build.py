@@ -344,10 +344,11 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
 <section class="page-hero">
   <div class="wrap">
     <h1>MathCosmos</h1>
-    <p class="lede">A higher-maths game, from calculus and linear algebra to topology. Choose a realm on a 3D star map, work through its
-    missions, and every first solve builds another part of your outpost. It was called Vector Guild until version 2.0.</p>
+    <p class="lede">Count a shipment of rivets to start the supply crane, or choose a subject on the 3D star map.
+    Each mission you solve for the first time adds another part to your outpost.</p>
     <div class="actions">
       <a class="btn btn-primary" href="/vector-guild/">Play MathCosmos</a>
+      <a class="btn btn-ghost" href="/vector-guild/realm.html?realm=found&amp;lab=rivets">Try the rivet challenge</a>
     </div>
     <p class="note">Free. No account. Runs in your browser.</p>
   </div>
@@ -356,12 +357,13 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
   <div class="wrap">
     <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
     <ul class="feature-list">
-      <li><strong>Nineteen realms, 3,152 missions</strong><span>Foundations (40 concepts from place value to functions, each with three practice missions in new settings, 160 in all) needs no maths background. Linear algebra (68 concepts, each with three practice missions, 272 in all) and Calculus 1 (40 concepts from rates of change and limits to the Fundamental Theorem of Calculus, 160 missions) follow. Calculus 2 (integrals and series), Probability, Logic and proof, and Discrete mathematics have 160 missions each. Calculus 3 (many variables), Data and inference, Number theory, and Graph theory have 160 each too. Abstract algebra, Differential equations, Real analysis, and Complex analysis have 160 missions each. New in 2.10: Topology, Mechanics, Electricity and magnetism, and Waves, 160 missions each. Every realm on the map is now built. New in 2.11: each realm's outpost is a 3D model you can turn, and six realms (Linear algebra, Calculus 3, Topology, Mechanics, Electricity and magnetism, Waves) have 41 interactive 3D models inside their missions.</span></li>
+      <li><strong>New in 3.0</strong><span>What does the second 2 in 2,266 mean? Send 2, 20 or 200 rivets and watch the boxes fill. Try again as often as you like in the Visual lab.</span></li>
+      <li><strong>Nineteen realms, 3,152 missions</strong><span>Start with place value in Foundations or jump into linear algebra, calculus, topology or physics. Each concept has three practice missions. Turn your outpost in 3D and explore 41 interactive models across six realms.</span></li>
       <li><strong>Collect the people behind the maths</strong><span>Solving missions earns stardust. Spend it to find 48 mathematicians, physicists and computing pioneers, each with a short checked biography. No real money, ever.</span></li>
       <li><strong>One calculation at a time</strong><span>Each mission has a purpose, a lesson and a worked example, ordered so every idea builds on the last.</span></li>
       <li><strong>Hints, guided steps and labs</strong><span>A graph lab and a 3D bench let you see the vectors before you commit to an answer.</span></li>
       <li><strong>Linked to the source</strong><span>Foundations and Calculus 1 missions point to the matching OpenStax section, and linear algebra missions to the MIT OpenCourseWare 18.06 lecture.</span></li>
-      <li><strong>Your progress stays with you</strong><span>The game saves in your browser, and you can export a backup from its settings.</span></li>
+      <li><strong>Your progress stays with you</strong><span>Choose Continue to return to your last unfinished mission. The game saves in your browser, and you can export a backup from settings.</span></li>
     </ul>
   </div>
 </section>
