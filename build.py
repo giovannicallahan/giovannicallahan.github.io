@@ -349,7 +349,7 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
     <div class="actions">
       <a class="btn btn-primary" href="/vector-guild/">Play MathCosmos</a>
       <a class="btn btn-ghost" href="/vector-guild/realm.html?realm=found&amp;lab=rivets">Try the rivet challenge</a>
-      <a class="btn btn-ghost" href="https://github.com/giovannicallahan/vector-guild/releases/tag/v4.0.1">Android download</a>
+      <a class="btn btn-ghost" href="https://github.com/giovannicallahan/vector-guild/releases/tag/v4.1.0">Android download</a>
     </div>
     <p class="note">Free. No account. Runs in your browser.</p>
   </div>
@@ -359,7 +359,8 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
     <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
     <ul class="feature-list">
       <li><strong>Four stations in the Supply Depot</strong><span>Try the crane, <a href="/vector-guild/realm.html?realm=found&amp;lab=shuttle">land a supply shuttle</a>, stack water jugs or fill boxes of rations. Experiment in free play or solve the first four Foundations missions to earn XP.</span></li>
-      <li><strong>New in 4.0</strong><span>Search all 788 lessons by topic or title, preview a lesson and revisit tricky questions from your home screen.</span></li>
+      <li><strong>Quick methods in 4.1</strong><span>Find a shortcut or worked example in every lesson. Learn to <a href="/vector-guild/realm.html?realm=found&amp;method=q31">estimate √7 and √10</a> or <a href="/vector-guild/realm.html?realm=found&amp;method=q11">calculate percentages in your head</a> one step at a time.</span></li>
+      <li><strong>Find a lesson</strong><span>Search all 788 lessons by topic or title, preview a lesson and revisit tricky questions from your home screen.</span></li>
       <li><strong>Nineteen realms, 3,152 missions</strong><span>Start with place value in Foundations or jump into linear algebra, calculus, topology or physics. Each concept has three practice missions. Turn your outpost in 3D and explore 41 interactive models across six realms.</span></li>
       <li><strong>Collect the people behind the maths</strong><span>Solving missions earns stardust. Spend it to find 48 mathematicians, physicists and computing pioneers, each with a short checked biography. No real money, ever.</span></li>
       <li><strong>One calculation at a time</strong><span>Each mission has a purpose, a lesson and a worked example, ordered so every idea builds on the last.</span></li>
