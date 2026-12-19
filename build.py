@@ -358,7 +358,7 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
   <div class="wrap">
     <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
     <ul class="feature-list">
-      <li><strong>New in 4.3</strong><span>Choose from five original lo-fi tracks, design a 3D outpost and face 134 optional chapter bosses. Break three shields to light a beacon and launch a rocket.</span></li>
+      <li><strong>New in 4.4</strong><span>Each mission opens on the problem, with the lesson one tap away. After a solve, turn a dial to hit a target in the Tune it bonus. Maths is typeset, bosses can now be lost, and every linear algebra lesson is rewritten.</span></li>
       <li><strong>Interactive examples</strong><span>Change the numbers in any lesson, make a prediction and reveal the answer without affecting your score. Foundations shortcuts now adapt to your numbers.</span></li>
       <li><strong>Four stations in the Supply Depot</strong><span>Try the crane, <a href="/vector-guild/realm.html?realm=found&amp;lab=shuttle">land a supply shuttle</a>, stack water jugs or fill boxes of rations. Experiment in free play or solve the first four Foundations missions to earn XP.</span></li>
       <li><strong>Quick methods</strong><span>Find a shortcut or worked example in every lesson. Learn to <a href="/vector-guild/realm.html?realm=found&amp;method=q31">estimate √7 and √10</a> or <a href="/vector-guild/realm.html?realm=found&amp;method=q11">calculate percentages in your head</a> one step at a time.</span></li>
