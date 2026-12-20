@@ -66,7 +66,7 @@ def work_cards(keys):
         tag_html = "".join(f"<li>{t}</li>" for t in tags)
         status_html = f'\n      <p class="work-status">{status}</p>' if status else ""
         out.append(f"""    <li class="work-card">
-      <a href="{href}"><img src="/img/work-{key}.webp" width="800" height="500" loading="lazy" alt="{alt}"></a>
+      <a href="{href}"><img src="/img/work-{key}.webp?v=2" width="800" height="500" loading="lazy" alt="{alt}"></a>
       <h3><a href="{href}">{name}</a></h3>
       <p>{text}</p>{status_html}
       <ul class="tags">{tag_html}</ul>
@@ -660,7 +660,7 @@ page("projects/compneuro.html", "CompNeuro Study Tool — learn computational mo
       to 30 seconds to load.</p>
     </div>
     <figure class="plot flush">
-      <img src="/img/work-compneuro.webp" width="800" height="500" alt="The signal detection theory page: a sensitivity slider beside a curve of accuracy against signal strength">
+      <img src="/img/work-compneuro.webp?v=2" width="800" height="500" alt="The signal detection theory page: a sensitivity slider beside a curve of accuracy against signal strength">
       <figcaption><span>The page for signal detection theory. Each slider has a plain-language
       meaning, and the caption under the chart updates as you move it.</span></figcaption>
     </figure>
