@@ -42,19 +42,19 @@ WORK = [
     ("gyrafold", "/projects/gyrafold.html", "Gyrafold",
      "A 3D atlas of 300+ brain structures. Tap a structure to see what it does, then quiz yourself.",
      "", ["3D atlas", "Free, no account"],
-     "Colour-coded 3D model of the human brain"),
+     "Gyrafold atlas: one brain region selected on the 3D model, with its notes in the side panel"),
     ("cogviz", "/projects/cogviz.html", "CogViz Research Studio",
      "A planner for psychology experiments: compare designs, plan the analysis and export the plan.",
      "", ["Python", "Streamlit"],
-     "CogViz Research Studio preview"),
+     "CogViz Research Studio: the Question step, first of five steps for planning a study"),
     ("vector-guild", "/projects/vector-guild.html", "MathCosmos",
      "A higher-maths game. Pick a realm on a 3D star map and build an outpost as you solve its missions.",
      "", ["JavaScript", "Free, no account"],
-     "MathCosmos campaign screen"),
+     "MathCosmos home screen: the next mission with a Play button, above four realm cards"),
     ("compneuro", "/projects/compneuro.html", "CompNeuro Study Tool",
      "A guide to 44 computational models of mind and brain. Move a slider, watch the curve change, and read the equation one step at a time.",
      "", ["Python", "Dash"],
-     "CompNeuro Study Tool page for the drift-diffusion model, with sliders beside a response-time curve"),
+     "CompNeuro Study Tool page for signal detection theory, with a slider beside an accuracy curve"),
 ]
 
 
@@ -660,8 +660,8 @@ page("projects/compneuro.html", "CompNeuro Study Tool — learn computational mo
       to 30 seconds to load.</p>
     </div>
     <figure class="plot flush">
-      <img src="/img/work-compneuro.webp" width="800" height="500" alt="The drift-diffusion model page: three sliders beside a curve of mean response time against signal strength">
-      <figcaption><span>The page for the drift-diffusion model. Each slider has a plain-language
+      <img src="/img/work-compneuro.webp" width="800" height="500" alt="The signal detection theory page: a sensitivity slider beside a curve of accuracy against signal strength">
+      <figcaption><span>The page for signal detection theory. Each slider has a plain-language
       meaning, and the caption under the chart updates as you move it.</span></figcaption>
     </figure>
   </div>
