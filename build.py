@@ -349,7 +349,7 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
     <div class="actions">
       <a class="btn btn-primary" href="/vector-guild/">Play MathCosmos</a>
       <a class="btn btn-ghost" href="/vector-guild/realm.html?realm=found&amp;lab=rivets">Try the rivet challenge</a>
-      <a class="btn btn-ghost" href="https://github.com/giovannicallahan/vector-guild/releases/tag/v4.3.0">Android download</a>
+      <a class="btn btn-ghost" href="https://github.com/giovannicallahan/vector-guild/releases/tag/v4.4.1">Android download</a>
     </div>
     <p class="note">Free. No account. Runs in your browser.</p>
   </div>
