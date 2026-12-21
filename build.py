@@ -147,7 +147,7 @@ page("index.html", "Giovanni Callahan — psychology, decisions and the brain",
       <p class="affil">Undergraduate researcher in the Feghhi Lab at Arizona State University</p>
       <p class="lede">I study how people decide where to spend mental and physical effort. I build free
       tools for research and learning: a 3D atlas of <strong>300+ brain structures</strong>, a planner for
-      psychology experiments, a higher-maths game with <strong>3,152 missions</strong> across nineteen realms, from calculus to topology, and
+      psychology experiments, a space game with <strong>3,350 missions</strong> across 30 planets, from everyday maths to quantum physics, and
       a study guide to 44 computational models.</p>
       <p class="ask">I am looking for research assistant and post-baccalaureate positions that begin in 2027.</p>
       <div class="actions">
@@ -339,13 +339,12 @@ page("experiment.html", "Experiment — when do people reach for a rule of thumb
 
 # ── MathCosmos, formerly Vector Guild (introduction; the game itself is /vector-guild/) ───────────
 page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm at a time",
-     "Fly between five worlds in MathCosmos. Play 3,152 missions and 47 hands-on activities, from everyday percentages to quantum interference.",
+     "Explore five universes and 30 planets in MathCosmos. Play 3,350 missions and 47 hands-on activities, from everyday percentages to quantum interference.",
      active="Tools", feedback=True, body="""
 <section class="page-hero">
   <div class="wrap">
     <h1>MathCosmos</h1>
-    <p class="lede">Fly between Mathematics, Likelihood, Science, Logic and Quantum. Try your first delivery or count a shipment of rivets to start the supply crane.
-    Each mission you solve for the first time adds another part to your outpost.</p>
+    <p class="lede">Meet Mira, choose a universe and pilot your ship to a planet. Start with a shipment of rivets, find a distant star or figure out whether to trust a weather alert.</p>
     <div class="actions">
       <a class="btn btn-primary" href="/vector-guild/">Play MathCosmos</a>
       <a class="btn btn-ghost" href="/vector-guild/realm.html?realm=found&amp;hack=F01">Try the power trick</a>
@@ -358,19 +357,21 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
   <div class="wrap">
     <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
     <ul class="feature-list">
-      <li><strong>New in 4.7</strong><span>Plot a course in <a href="/vector-guild/realm.html?realm=found&amp;flight=1">Orbital Courier</a>. Make four deliveries using speed, time and direction. Adjust your flight plan and see where you land.</span></li>
+      <li><strong>New in 4.7.1</strong><span>Watch Mira’s welcome, explore the planets in a single universe and pick from ten original tracks on the ship’s radio.</span></li>
+      <li><strong>Probability and Statistics</strong><span>Choose a planet in <a href="/vector-guild/index.html#system/chance">Likelihood</a>. Your progress on each planet is saved separately.</span></li>
+      <li><strong>Fly a delivery</strong><span>Plot a course in <a href="/vector-guild/realm.html?realm=found&amp;flight=1">Orbital Courier</a>. Make four deliveries using speed, time and direction. Adjust your flight plan and see where you land.</span></li>
       <li><strong>47 activities in Mira’s Toolkit</strong><span>Rearrange 22 × 22 rivets to see why 30 × 14 + 64 works. Pin a technique, solve it twice with fresh numbers and revisit it later.</span></li>
       <li><strong>New science labs</strong><span>Count the atoms in a <a href="/vector-guild/realm.html?realm=found&amp;world=chem&amp;hack=CH01">water molecule</a> or explore how <a href="/vector-guild/realm.html?realm=found&amp;world=quantum&amp;hack=QM02">quantum paths</a> can cancel each other.</span></li>
       <li><strong>Interactive examples</strong><span>Change the numbers in any lesson, make a prediction and reveal the answer without affecting your score. Foundations shortcuts now adapt to your numbers.</span></li>
       <li><strong>Four stations in the Supply Depot</strong><span>Try the crane, <a href="/vector-guild/realm.html?realm=found&amp;lab=shuttle">land a supply shuttle</a>, stack water jugs or fill boxes of rations. Experiment in free play or solve the first four Foundations missions to earn XP.</span></li>
       <li><strong>Quick methods</strong><span>Find a shortcut or worked example in every lesson. Learn to <a href="/vector-guild/realm.html?realm=found&amp;method=q31">estimate √7 and √10</a> or <a href="/vector-guild/realm.html?realm=found&amp;method=q11">calculate percentages in your head</a> one step at a time.</span></li>
-      <li><strong>Find a lesson</strong><span>Search all 788 lessons by topic or title, preview a lesson and revisit tricky questions from your home screen.</span></li>
-      <li><strong>Nineteen realms, 3,152 missions</strong><span>Start with place value in Foundations or jump into linear algebra, calculus, topology or physics. Each concept has three practice missions. Turn your outpost in 3D and explore 41 interactive models across six realms.</span></li>
+      <li><strong>Find a lesson</strong><span>Search all 854 lessons by topic or title, preview a lesson and revisit tricky questions from your home screen.</span></li>
+      <li><strong>30 planets, 3,350 missions</strong><span>Try <a href="/vector-guild/voyage.html?realm=astro">Astronomy</a>, trace a signal through <a href="/vector-guild/voyage.html?realm=circuits">Logic circuits</a> or build a water recovery loop in Chemistry.</span></li>
       <li><strong>Collect the people behind the maths</strong><span>Solving missions earns stardust. Spend it to find 48 mathematicians, physicists and computing pioneers, each with a short checked biography. No real money, ever.</span></li>
       <li><strong>One calculation at a time</strong><span>Each mission has a purpose, a lesson and a worked example, ordered so every idea builds on the last.</span></li>
       <li><strong>Hints, guided steps and labs</strong><span>A graph lab and a 3D bench let you see the vectors before you commit to an answer.</span></li>
       <li><strong>Linked to the source</strong><span>Foundations and Calculus 1 missions point to the matching OpenStax section, and linear algebra missions to the MIT OpenCourseWare 18.06 lecture.</span></li>
-      <li><strong>Your progress stays with you</strong><span>Choose Play to return to your last unfinished mission. The game saves in your browser, and you can export a backup from settings.</span></li>
+      <li><strong>Your progress stays with you</strong><span>Open a planet to continue playing. The game saves in your browser, and you can export a backup from settings.</span></li>
     </ul>
   </div>
 </section>
