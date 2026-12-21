@@ -357,7 +357,7 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
   <div class="wrap">
     <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
     <ul class="feature-list">
-      <li><strong>New in 4.8.0</strong><span>Follow a satellite through an Einstein–Rosen bridge, then fly through a 3D galaxy to reach its planets. Tap the gear to choose among 13 tracks, adjust the stars or reduce motion.</span></li>
+      <li><strong>New in 4.8.1</strong><span>Watch Mira explain <a href="/vector-guild/voyage.html?realm=chem&amp;lesson=1">an ice sample</a>. She now introduces all 854 lessons aloud. Fly between universes to hear 15 new tracks, or choose from all 18 in Settings.</span></li>
       <li><strong>Probability and Statistics</strong><span>Choose a planet in <a href="/vector-guild/index.html#system/chance">Likelihood</a>. Your progress on each planet is saved separately.</span></li>
       <li><strong>Fly a delivery</strong><span>Plot a course in <a href="/vector-guild/realm.html?realm=found&amp;flight=1">Orbital Courier</a>. Make four deliveries using speed, time and direction. Adjust your flight plan and see where you land.</span></li>
       <li><strong>47 activities in Mira’s Toolkit</strong><span>Rearrange 22 × 22 rivets to see why 30 × 14 + 64 works. Pin a technique, solve it twice with fresh numbers and revisit it later.</span></li>
