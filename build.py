@@ -339,16 +339,16 @@ page("experiment.html", "Experiment — when do people reach for a rule of thumb
 
 # ── MathCosmos, formerly Vector Guild (introduction; the game itself is /vector-guild/) ───────────
 page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm at a time",
-     "A free browser game for learning higher maths: 3,152 missions across nineteen realms, from Foundations to calculus, probability, statistics, logic, number theory, graph theory, abstract algebra, differential equations, real and complex analysis, topology, mechanics, electricity and magnetism, and waves, and every first solve builds part of an outpost.",
+     "Fly between five worlds in MathCosmos. Play 3,152 missions and 47 hands-on activities, from everyday percentages to quantum interference.",
      active="Tools", feedback=True, body="""
 <section class="page-hero">
   <div class="wrap">
     <h1>MathCosmos</h1>
-    <p class="lede">Count a shipment of rivets to start the supply crane, or choose a subject on the 3D star map.
+    <p class="lede">Fly between Mathematics, Likelihood, Science, Logic and Quantum. Try your first delivery or count a shipment of rivets to start the supply crane.
     Each mission you solve for the first time adds another part to your outpost.</p>
     <div class="actions">
       <a class="btn btn-primary" href="/vector-guild/">Play MathCosmos</a>
-      <a class="btn btn-ghost" href="/vector-guild/realm.html?realm=found&amp;lab=rivets">Try the rivet challenge</a>
+      <a class="btn btn-ghost" href="/vector-guild/realm.html?realm=found&amp;hack=F01">Try the power trick</a>
       <a class="btn btn-ghost" href="https://github.com/giovannicallahan/vector-guild/releases/tag/v4.4.1">Android download</a>
     </div>
     <p class="note">Free. No account. Runs in your browser.</p>
@@ -358,7 +358,9 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
   <div class="wrap">
     <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
     <ul class="feature-list">
-      <li><strong>New in 4.4</strong><span>Each mission opens on the problem, with the lesson one tap away. After a solve, turn a dial to hit a target in the Tune it bonus. Maths is typeset, bosses can now be lost, and every linear algebra lesson is rewritten. 4.4.1 adds bench missions played on a dial, challenges that do not name their method, and a lighter daily review.</span></li>
+      <li><strong>New in 4.7</strong><span>Plot a course in <a href="/vector-guild/realm.html?realm=found&amp;flight=1">Orbital Courier</a>. Make four deliveries using speed, time and direction. Adjust your flight plan and see where you land.</span></li>
+      <li><strong>47 activities in Mira’s Toolkit</strong><span>Rearrange 22 × 22 rivets to see why 30 × 14 + 64 works. Pin a technique, solve it twice with fresh numbers and revisit it later.</span></li>
+      <li><strong>New science labs</strong><span>Count the atoms in a <a href="/vector-guild/realm.html?realm=found&amp;world=chem&amp;hack=CH01">water molecule</a> or explore how <a href="/vector-guild/realm.html?realm=found&amp;world=quantum&amp;hack=QM02">quantum paths</a> can cancel each other.</span></li>
       <li><strong>Interactive examples</strong><span>Change the numbers in any lesson, make a prediction and reveal the answer without affecting your score. Foundations shortcuts now adapt to your numbers.</span></li>
       <li><strong>Four stations in the Supply Depot</strong><span>Try the crane, <a href="/vector-guild/realm.html?realm=found&amp;lab=shuttle">land a supply shuttle</a>, stack water jugs or fill boxes of rations. Experiment in free play or solve the first four Foundations missions to earn XP.</span></li>
       <li><strong>Quick methods</strong><span>Find a shortcut or worked example in every lesson. Learn to <a href="/vector-guild/realm.html?realm=found&amp;method=q31">estimate √7 and √10</a> or <a href="/vector-guild/realm.html?realm=found&amp;method=q11">calculate percentages in your head</a> one step at a time.</span></li>
