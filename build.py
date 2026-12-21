@@ -357,7 +357,7 @@ page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm
   <div class="wrap">
     <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
     <ul class="feature-list">
-      <li><strong>New in 4.8.3</strong><span>Look for a gold star inside a blue and violet crystal on your home screen. Drag a galaxy, pan the sky or pinch to zoom up to 3×. Tap to fly. Six new recordings bring the soundtrack to 24 pieces. <a href="/vector-guild/voyage.html?realm=chem&amp;lesson=1">Meet Mira in Chemistry</a> to hear one of 854 spoken lessons.</span></li>
+      <li><strong>New in 4.8.4</strong><span>Fly through five new starfields with sharper planets and layers of drifting starlight. Look for a gold star inside a blue and violet crystal on your home screen. Pinch to zoom on the universe map, then tap a galaxy to fly. Choose from 24 music tracks. <a href="/vector-guild/voyage.html?realm=chem&amp;lesson=1">Meet Mira in Chemistry</a> to hear one of 854 spoken lessons.</span></li>
       <li><strong>Probability and Statistics</strong><span>Choose a planet in <a href="/vector-guild/index.html#system/chance">Likelihood</a>. Your progress on each planet is saved separately.</span></li>
       <li><strong>Fly a delivery</strong><span>Plot a course in <a href="/vector-guild/realm.html?realm=found&amp;flight=1">Orbital Courier</a>. Make four deliveries using speed, time and direction. Adjust your flight plan and see where you land.</span></li>
       <li><strong>47 activities in Mira’s Toolkit</strong><span>Rearrange 22 × 22 rivets to see why 30 × 14 + 64 works. Pin a technique, solve it twice with fresh numbers and revisit it later.</span></li>
