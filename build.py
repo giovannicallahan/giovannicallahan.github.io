@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SITE = "https://giovannicallahan.github.io"
 NEUROAPP = "https://gyrafold.com/"
+COSMOS = "https://mirascosmos.space/"
+COSMOS_PREVIEW = "/img/work-miras-cosmos.jpg"
 COGVIZ = "https://cogviz-research-studio.streamlit.app/"
 COMPNEURO = "https://compneuro-study-tool.onrender.com/"
 GITHUB = "https://github.com/giovannicallahan"
@@ -47,10 +49,10 @@ WORK = [
      "A planner for psychology experiments: compare designs, plan the analysis and export the plan.",
      "", ["Python", "Streamlit"],
      "CogViz Research Studio: the Question step, first of five steps for planning a study"),
-    ("vector-guild", "/projects/vector-guild.html", "MathCosmos",
-     "A higher-maths game. Pick a realm on a 3D star map and build an outpost as you solve its missions.",
-     "", ["JavaScript", "Free, no account"],
-     "MathCosmos home screen: the next mission with a Play button, above four realm cards"),
+    ("vector-guild", "/projects/vector-guild.html", "Mira’s Cosmos",
+     "Fly to 30 planets with Mira. Learn maths, logic and science as you land a shuttle, test a forecast or measure a qubit.",
+     "", ["Web v5.0", "Free, no account"],
+     "A satellite approaches a blue and violet wormhole in Mira’s Cosmos"),
     ("compneuro", "/projects/compneuro.html", "CompNeuro Study Tool",
      "A guide to 44 computational models of mind and brain. Move a slider, watch the curve change, and read the equation one step at a time.",
      "", ["Python", "Dash"],
@@ -63,10 +65,11 @@ def work_cards(keys):
     for key, href, name, text, status, tags, alt in WORK:
         if key not in keys:
             continue
+        preview = COSMOS_PREVIEW if key == "vector-guild" else f"/img/work-{key}.webp?v=2"
         tag_html = "".join(f"<li>{t}</li>" for t in tags)
         status_html = f'\n      <p class="work-status">{status}</p>' if status else ""
         out.append(f"""    <li class="work-card">
-      <a href="{href}"><img src="/img/work-{key}.webp?v=2" width="800" height="500" loading="lazy" alt="{alt}"></a>
+      <a href="{href}"><img src="{preview}" width="800" height="500" loading="lazy" alt="{alt}"></a>
       <h3><a href="{href}">{name}</a></h3>
       <p>{text}</p>{status_html}
       <ul class="tags">{tag_html}</ul>
@@ -337,42 +340,46 @@ page("experiment.html", "Experiment — when do people reach for a rule of thumb
 </section>
 """)
 
-# ── MathCosmos, formerly Vector Guild (introduction; the game itself is /vector-guild/) ───────────
-page("projects/vector-guild.html", "MathCosmos — learn higher maths, one realm at a time",
-     "Explore five universes and 30 planets in MathCosmos. Play 3,350 missions and 47 hands-on activities, from everyday percentages to quantum interference.",
-     active="Tools", feedback=True, body="""
+# ── Mira’s Cosmos (keep /vector-guild/ accessible for existing browser saves) ─────
+page("projects/vector-guild.html", "Mira’s Cosmos v5.0 — explore five universes",
+     "Fly to 30 planets with Mira. Explore maths, science and logic in 3,350 missions and 30 Discovery labs. Play for free or bring your MathCosmos save.",
+     active="Tools", feedback=True, og_image=COSMOS_PREVIEW, body=f"""
 <section class="page-hero">
-  <div class="wrap">
-    <h1>MathCosmos</h1>
-    <p class="lede">Meet Mira, choose a universe and pilot your ship to a planet. Start with a shipment of rivets, find a distant star or figure out whether to trust a weather alert.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/vector-guild/">Play MathCosmos</a>
-      <a class="btn btn-ghost" href="/vector-guild/realm.html?realm=found&amp;hack=F01">Try the power trick</a>
-      <a class="btn btn-ghost" href="https://github.com/giovannicallahan/vector-guild/releases/tag/v4.9.0">Android download</a>
+  <div class="wrap split">
+    <div>
+      <p class="note">Web v5.0 · Free to play · No account needed</p>
+      <h1>Mira’s Cosmos</h1>
+      <p class="lede">Meet Mira, choose a universe and pilot your ship to a planet. Start with a shipment of rivets, find a distant star or figure out whether to trust a weather alert.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="{COSMOS}">Play Mira’s Cosmos</a>
+        <a class="btn btn-ghost" href="/vector-guild/">Play with my old save</a>
+      </div>
+      <p class="note">Download <a href="{GITHUB}/vector-guild/releases/tag/v4.9.0">MathCosmos 4.9.0 for Android</a>.</p>
     </div>
-    <p class="note">Free. No account. Runs in your browser.</p>
+    <a class="plot flush" href="{COSMOS}"><img src="{COSMOS_PREVIEW}" width="1200" height="750" alt="Launch Mira’s Cosmos and fly through the Einstein–Rosen bridge"></a>
+  </div>
+</section>
+<section class="section" aria-labelledby="save-h">
+  <div class="wrap">
+    <h2 id="save-h">Already played MathCosmos?</h2>
+    <p>Open <a href="{COSMOS}">mirascosmos.space</a> in the same browser on the same device. Choose <strong>Copy my MathCosmos save</strong> on the welcome screen or find it under <strong>Flight log → Back up or restore save</strong>.</p>
+    <p>The original save stays here. After copying, the two sites save your progress separately. To switch devices or bring a save from Android, download a backup from the game you played and restore the file on the new site.</p>
   </div>
 </section>
 <section class="section" aria-labelledby="vg-h">
   <div class="wrap">
-    <div class="section-head"><h2 id="vg-h">What's inside</h2></div>
+    <div class="section-head"><h2 id="vg-h">What’s inside</h2></div>
     <ul class="feature-list">
-      <li><strong>New in 4.9.0</strong><span>Try a Discovery lab on every planet. Launch a rescue pod, trade rivets or measure a qubit. Resume short voyages and use their lessons in both practice modes.</span></li>
-      <li><strong>Explore the skies</strong><span>Fly through five starfields with sharper planets and layers of drifting starlight. Look for a gold star inside a blue and violet crystal on your home screen. Pinch to zoom on the universe map, then tap a galaxy to fly. Choose from 24 music tracks. <a href="/vector-guild/voyage.html?realm=chem&amp;lesson=1">Meet Mira in Chemistry</a> to hear one of 854 spoken lessons.</span></li>
-      <li><strong>Probability and Statistics</strong><span>Choose a planet in <a href="/vector-guild/index.html#system/chance">Likelihood</a>. Your progress on each planet is saved separately.</span></li>
-      <li><strong>Fly a delivery</strong><span>Plot a course in <a href="/vector-guild/realm.html?realm=found&amp;flight=1">Orbital Courier</a>. Make four deliveries using speed, time and direction. Adjust your flight plan and see where you land.</span></li>
-      <li><strong>47 activities in Mira’s Toolkit</strong><span>Rearrange 22 × 22 rivets to see why 30 × 14 + 64 works. Pin a technique, solve it twice with fresh numbers and revisit it later.</span></li>
-      <li><strong>New science labs</strong><span>Count the atoms in a <a href="/vector-guild/realm.html?realm=found&amp;world=chem&amp;hack=CH01">water molecule</a> or explore how <a href="/vector-guild/realm.html?realm=found&amp;world=quantum&amp;hack=QM02">quantum paths</a> can cancel each other.</span></li>
-      <li><strong>Interactive examples</strong><span>Change the numbers in any lesson, make a prediction and reveal the answer without affecting your score. Foundations shortcuts now adapt to your numbers.</span></li>
-      <li><strong>Four stations in the Supply Depot</strong><span>Try the crane, <a href="/vector-guild/realm.html?realm=found&amp;lab=shuttle">land a supply shuttle</a>, stack water jugs or fill boxes of rations. Experiment in free play or solve the first four Foundations missions to earn XP.</span></li>
-      <li><strong>Quick methods</strong><span>Find a shortcut or worked example in every lesson. Learn to <a href="/vector-guild/realm.html?realm=found&amp;method=q31">estimate √7 and √10</a> or <a href="/vector-guild/realm.html?realm=found&amp;method=q11">calculate percentages in your head</a> one step at a time.</span></li>
-      <li><strong>Find a lesson</strong><span>Search all 854 lessons by topic or title, preview a lesson and revisit tricky questions from your home screen.</span></li>
-      <li><strong>30 planets, 3,350 missions</strong><span>Try <a href="/vector-guild/voyage.html?realm=astro">Astronomy</a>, trace a signal through <a href="/vector-guild/voyage.html?realm=circuits">Logic circuits</a> or build a water recovery loop in Chemistry.</span></li>
-      <li><strong>Collect the people behind the maths</strong><span>Solving missions earns stardust. Spend it to find 48 mathematicians, physicists and computing pioneers, each with a short checked biography. No real money, ever.</span></li>
-      <li><strong>One calculation at a time</strong><span>Each mission has a purpose, a lesson and a worked example, ordered so every idea builds on the last.</span></li>
-      <li><strong>Hints, guided steps and labs</strong><span>A graph lab and a 3D bench let you see the vectors before you commit to an answer.</span></li>
-      <li><strong>Linked to the source</strong><span>Foundations and Calculus 1 missions point to the matching OpenStax section, and linear algebra missions to the MIT OpenCourseWare 18.06 lecture.</span></li>
-      <li><strong>Your progress stays with you</strong><span>Open a planet to continue playing. The game saves in your browser, and you can export a backup from settings.</span></li>
+      <li><strong>30 planets, 3,350 missions</strong><span>Pinch to zoom on the universe map, then tap a galaxy to fly. Find a star in <a href="{COSMOS}voyage.html?realm=astro">Astronomy</a>, trace a signal through <a href="{COSMOS}voyage.html?realm=circuits">Logic circuits</a> or visit Probability and Statistics in <a href="{COSMOS}index.html#system/chance">Likelihood</a>.</span></li>
+      <li><strong>A Discovery lab on every planet</strong><span>Launch a rescue pod, trade rivets or measure a qubit. Change one thing at a time and see what happens without affecting your score.</span></li>
+      <li><strong>47 activities in Mira’s Toolkit</strong><span><a href="{COSMOS}realm.html?realm=found&amp;hack=F01">Try the power trick</a>. Rearrange 22 × 22 rivets to see why 30 × 14 + 64 works. Pin a technique, solve it twice with fresh numbers and revisit it later.</span></li>
+      <li><strong>Fly a delivery</strong><span>Plot a course in <a href="{COSMOS}realm.html?realm=found&amp;flight=1">Orbital Courier</a>. Make four deliveries using speed, time and direction. Adjust your flight plan and see where you land.</span></li>
+      <li><strong>Science experiments</strong><span>Count the atoms in a <a href="{COSMOS}realm.html?realm=found&amp;world=chem&amp;hack=CH01">water molecule</a> or explore how <a href="{COSMOS}realm.html?realm=found&amp;world=quantum&amp;hack=QM02">quantum paths</a> can cancel each other.</span></li>
+      <li><strong>Four stations in the Supply Depot</strong><span>Try the crane, <a href="{COSMOS}realm.html?realm=found&amp;lab=shuttle">land a supply shuttle</a>, stack water jugs or fill boxes of rations. Experiment in free play or solve the first four Foundations missions to earn XP.</span></li>
+      <li><strong>Quick methods</strong><span>Find a shortcut or worked example in every lesson. Learn to <a href="{COSMOS}realm.html?realm=found&amp;method=q31">estimate √7 and √10</a> or <a href="{COSMOS}realm.html?realm=found&amp;method=q11">calculate percentages in your head</a> one step at a time.</span></li>
+      <li><strong>854 spoken lessons</strong><span><a href="{COSMOS}voyage.html?realm=chem&amp;lesson=1">Meet Mira in Chemistry</a> or search by topic. Preview a lesson, revisit tricky questions and choose from 24 music tracks.</span></li>
+      <li><strong>The people behind the maths</strong><span>Earn stardust by solving missions and spend it to meet 48 mathematicians, physicists and computing pioneers. Each has a short biography.</span></li>
+      <li><strong>Further reading</strong><span>Foundations and Calculus 1 missions link to the matching OpenStax section. Linear algebra missions link to the MIT OpenCourseWare 18.06 lectures.</span></li>
     </ul>
   </div>
 </section>
