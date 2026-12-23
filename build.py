@@ -354,8 +354,8 @@ page("projects/vector-guild.html", "Mira’s Cosmos v5.0 — explore five univer
         <a class="btn btn-primary" href="{COSMOS}">Play Mira’s Cosmos</a>
         <a class="btn btn-ghost" href="/vector-guild/">Play with my old save</a>
       </div>
-      <p class="note"><a href="{GITHUB}/vector-guild/releases/download/v5.0.1/MirasCosmos-5.0.1.apk">Download Mira’s Cosmos 5.0.1 for Android (APK)</a><br>
-        <a href="{GITHUB}/vector-guild/releases/tag/v5.0.1">Release notes and SHA-256 checksum</a></p>
+      <p class="note"><a href="{GITHUB}/vector-guild/releases/download/v5.0.2/MirasCosmos-5.0.2.apk">Download Mira’s Cosmos 5.0.2 for Android (APK)</a><br>
+        <a href="{GITHUB}/vector-guild/releases/tag/v5.0.2">Release notes and SHA-256 checksum</a></p>
       <p class="note">Already have MathCosmos on Android? Back up your save, then install the APK over MathCosmos and tap <strong>Update</strong>. <strong>Never uninstall MathCosmos to upgrade.</strong> Removing it can erase your progress.</p>
     </div>
     <a class="plot flush" href="{COSMOS}"><img src="{COSMOS_PREVIEW}" width="1200" height="750" alt="Launch Mira’s Cosmos and fly through the Einstein–Rosen bridge"></a>
