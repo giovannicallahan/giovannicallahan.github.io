@@ -50,8 +50,8 @@ WORK = [
      "", ["Python", "Streamlit"],
      "CogViz Research Studio: the Question step, first of five steps for planning a study"),
     ("vector-guild", "/projects/vector-guild.html", "Mira’s Cosmos",
-     "Fly to 30 planets with Mira. Learn maths, logic and science as you land a shuttle, test a forecast or measure a qubit.",
-     "", ["Web v5.0", "Free, no account"],
+     "Fly to 150 planets with Mira. Learn maths, logic and science as you land a shuttle, test a forecast or measure a qubit.",
+     "", ["Web v5.1.0", "Free, no account"],
      "A satellite approaches a blue and violet wormhole in Mira’s Cosmos"),
     ("compneuro", "/projects/compneuro.html", "CompNeuro Study Tool",
      "A guide to 44 computational models of mind and brain. Move a slider, watch the curve change, and read the equation one step at a time.",
@@ -150,7 +150,7 @@ page("index.html", "Giovanni Callahan — psychology, decisions and the brain",
       <p class="affil">Undergraduate researcher in the Feghhi Lab at Arizona State University</p>
       <p class="lede">I study how people decide where to spend mental and physical effort. I build free
       tools for research and learning: a 3D atlas of <strong>300+ brain structures</strong>, a planner for
-      psychology experiments, a space game with <strong>3,350 missions</strong> across 30 planets, from everyday maths to quantum physics, and
+      psychology experiments, a space game with <strong>5,510 missions</strong> across 150 planets, from everyday maths to quantum physics, and
       a study guide to 44 computational models.</p>
       <p class="ask">I am looking for research assistant and post-baccalaureate positions that begin in 2027.</p>
       <div class="actions">
@@ -341,13 +341,13 @@ page("experiment.html", "Experiment — when do people reach for a rule of thumb
 """)
 
 # ── Mira’s Cosmos (keep /vector-guild/ accessible for existing browser saves) ─────
-page("projects/vector-guild.html", "Mira’s Cosmos v5.0 — explore five universes",
-     "Fly to 30 planets with Mira. Explore maths, science and logic in 3,350 missions and 30 Discovery labs. Play for free or bring your MathCosmos save.",
+page("projects/vector-guild.html", "Mira’s Cosmos v5.1.0 — explore 15 universes",
+     "Fly to 150 planets with Mira. Explore maths, science and logic in 5,510 missions and 150 Discovery labs. Play for free or bring your MathCosmos save.",
      active="Tools", feedback=True, og_image=COSMOS_PREVIEW, body=f"""
 <section class="page-hero">
   <div class="wrap split">
     <div>
-      <p class="note">Web v5.0 · Free to play · No account needed</p>
+      <p class="note">Web v5.1.0 · Free to play · No account needed</p>
       <h1>Mira’s Cosmos</h1>
       <p class="lede">Meet Mira, choose a universe and pilot your ship to a planet. Start with a shipment of rivets, find a distant star or figure out whether to trust a weather alert.</p>
       <div class="actions">
@@ -372,14 +372,17 @@ page("projects/vector-guild.html", "Mira’s Cosmos v5.0 — explore five univer
   <div class="wrap">
     <div class="section-head"><h2 id="vg-h">What’s inside</h2></div>
     <ul class="feature-list">
-      <li><strong>30 planets, 3,350 missions</strong><span>Pinch to zoom on the universe map, then tap a galaxy to fly. Find a star in <a href="{COSMOS}voyage.html?realm=astro">Astronomy</a>, trace a signal through <a href="{COSMOS}voyage.html?realm=circuits">Logic circuits</a> or visit Probability and Statistics in <a href="{COSMOS}index.html#system/chance">Likelihood</a>.</span></li>
+      <li><strong>150 planets, 5,510 missions</strong><span>Pinch to zoom on the universe map, then tap a galaxy to fly. Find a star in <a href="{COSMOS}voyage.html?realm=astro">Astronomy</a>, trace a signal through <a href="{COSMOS}voyage.html?realm=circuits">Logic circuits</a> or visit Probability and Statistics in <a href="{COSMOS}index.html#system/chance">Likelihood</a>.</span></li>
+      <li><strong>46 star trails</strong><span>Open Atlas and try Find a hidden world. Follow the evidence across three missions, unlock an experiment and find your star in My sky.</span></li>
+      <li><strong>32 films and 3D models</strong><span>Watch a demonstration in the Observatory, predict what will happen and try it yourself. Pin one run to compare your results.</span></li>
+      <li><strong>18 arcade stages</strong><span>Thread a spacecraft through speed gates, time a landing burn or plan the last shots of a basketball game.</span></li>
       <li><strong>A Discovery lab on every planet</strong><span>Launch a rescue pod, trade rivets or measure a qubit. Change one thing at a time and see what happens without affecting your score.</span></li>
       <li><strong>47 activities in Mira’s Toolkit</strong><span><a href="{COSMOS}realm.html?realm=found&amp;hack=F01">Try the power trick</a>. Rearrange 22 × 22 rivets to see why 30 × 14 + 64 works. Pin a technique, solve it twice with fresh numbers and revisit it later.</span></li>
       <li><strong>Fly a delivery</strong><span>Plot a course in <a href="{COSMOS}realm.html?realm=found&amp;flight=1">Orbital Courier</a>. Make four deliveries using speed, time and direction. Adjust your flight plan and see where you land.</span></li>
       <li><strong>Science experiments</strong><span>Count the atoms in a <a href="{COSMOS}realm.html?realm=found&amp;world=chem&amp;hack=CH01">water molecule</a> or explore how <a href="{COSMOS}realm.html?realm=found&amp;world=quantum&amp;hack=QM02">quantum paths</a> can cancel each other.</span></li>
       <li><strong>Four stations in the Supply Depot</strong><span>Try the crane, <a href="{COSMOS}realm.html?realm=found&amp;lab=shuttle">land a supply shuttle</a>, stack water jugs or fill boxes of rations. Experiment in free play or solve the first four Foundations missions to earn XP.</span></li>
       <li><strong>Quick methods</strong><span>Find a shortcut or worked example in every lesson. Learn to <a href="{COSMOS}realm.html?realm=found&amp;method=q31">estimate √7 and √10</a> or <a href="{COSMOS}realm.html?realm=found&amp;method=q11">calculate percentages in your head</a> one step at a time.</span></li>
-      <li><strong>854 spoken lessons</strong><span><a href="{COSMOS}voyage.html?realm=chem&amp;lesson=1">Meet Mira in Chemistry</a> or search by topic. Preview a lesson, revisit tricky questions and choose from 24 music tracks.</span></li>
+      <li><strong>1,574 spoken lessons</strong><span><a href="{COSMOS}voyage.html?realm=chem&amp;lesson=1">Meet Mira in Chemistry</a> or search by topic. Preview a lesson, revisit tricky questions and choose from 24 music tracks.</span></li>
       <li><strong>The people behind the maths</strong><span>Earn stardust by solving missions and spend it to meet 48 mathematicians, physicists and computing pioneers. Each has a short biography.</span></li>
       <li><strong>Further reading</strong><span>Foundations and Calculus 1 missions link to the matching OpenStax section. Linear algebra missions link to the MIT OpenCourseWare 18.06 lectures.</span></li>
     </ul>
